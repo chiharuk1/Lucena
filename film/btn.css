@@ -37,7 +37,7 @@
 @media (max-width:480px){.seg button{padding-inline:12px}}
 
 /* a single switch, a board or a set that is on: a two-pixel frame in the text colour */
-.btn[aria-pressed="true"],.opt[aria-pressed="true"],.oppcard[aria-pressed="true"],.vxpki[aria-pressed="true"],.appsheet .as-it[aria-pressed="true"],.pb-clk.on{
+.btn[aria-pressed="true"],.opt[aria-pressed="true"],.vxpki[aria-pressed="true"],.appsheet .as-it[aria-pressed="true"],.pb-clk.on{
   --bf:transparent;--bb:var(--k-sel);--bt:var(--k-sel);background:transparent;border-color:var(--k-sel);color:var(--k-sel);box-shadow:inset 0 0 0 1px var(--k-sel)}
 .btn[aria-pressed="true"]:hover:not(:disabled){--bf:transparent;--bb:var(--k-sel)}
 .snd-p.on{border-color:var(--k-sel);background:transparent;box-shadow:inset 0 0 0 1px var(--k-sel)}
@@ -51,9 +51,9 @@
 .d2-wp button:active,.snd-try:active{transform:translateY(1px)}
 
 /* cards that act as buttons keep their layout; only the corners and the hover change */
-.opt,.oppcard,.vxcard,.vxpki,.snd-p,.snd-pick,.rkrow,.tile,.ocard,.acard,.htcard,.appsheet .as-it,.ac-hme,.achh-all,.ac-close{border-radius:var(--rb)}
-.opt:hover:not([aria-pressed="true"]),.oppcard:hover:not([aria-pressed="true"]),.vxcard:hover{border-color:var(--k-hi)}
-.opt:active,.oppcard:active,.vxcard:active,.tile:active,.rkrow:active{transform:translateY(1px);border-bottom-width:1px}
+.opt,.vxcard,.vxpki,.snd-p,.snd-pick,.rkrow,.tile,.ocard,.acard,.htcard,.appsheet .as-it,.ac-hme,.achh-all,.ac-close{border-radius:var(--rb)}
+.opt:hover:not([aria-pressed="true"]),.vxcard:hover{border-color:var(--k-hi)}
+.opt:active,.vxcard:active,.tile:active,.rkrow:active{transform:translateY(1px);border-bottom-width:1px}
 input[type=text],input[type=search],input[type=email],input[type=password],input[type=number],input:not([type]),select,textarea,.rx-f input{border-radius:var(--rb)}
 
 /* links that act as buttons are underlined */
@@ -105,3 +105,4 @@ header.top .ac-hb:not(.primary):hover:not(:disabled){--bf:transparent;--bb:trans
 #rev-nav label{grid-column:1/-1;margin:2px 0 0;min-height:32px}
 #rp-nav .rp-r{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;width:auto}
 #play-nav .pview,#play-nav #play-live{grid-column:1/-1}#play-nav .pview:empty{display:none}
+@media (prefers-reduced-motion:reduce){.btn:active:not(:disabled),.d2-wp button:active,.snd-try:active,.opt:active,.vxcard:active,.tile:active,.rkrow:active,.hub-go:active{transform:none}}

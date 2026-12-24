@@ -79,6 +79,6 @@ LX.on('play:move', async d => {
   const bad = cat === 'blunder' || cat === 'mistake';
   if (!bad && cat === last && n % 4 > 1) return;                             // no need to praise every single move
   if (bad) COACHES.bad = gid + ':' + n;
-  last = cat; chatPush((bad ? 'Take that one back? ' : '') + say(c, cat), `You played ${num}${d.m.color === 'b' ? '...' : '.'} ${san}`);
+  last = cat; chatPush((bad ? pickOne(c.lines.ask) + ' ' : '') + say(c, cat), `You played ${num}${d.m.color === 'b' ? '...' : '.'} ${san}`);
 });
 })();

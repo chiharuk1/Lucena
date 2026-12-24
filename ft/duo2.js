@@ -241,12 +241,11 @@ function goodFlash(){
   clearTimeout(goodFlash.t); goodFlash.t = setTimeout(() => el.classList.remove('on'), 1100);
 }
 
-/* on puzzles your coach has the headline, and says it (ft/voice.js): the lines of theirs that suit a tactic, [solved, wrong] */
-const PZL = {cat:[[1, 2, 3], [0, 1]], raccoon:[[0, 1, 2, 3], [0, 3]], monkey:[[0, 1, 3], [0, 3]], penguin:[[0, 1, 2], [2, 3]], crow:[[0, 1, 3], [0, 2, 3]]};
+/* on puzzles your coach has the headline, and says it (ft/voice.js): their praise when it is solved, a nudge when it is not */
 function coachSheet(bad, ...a){
-  const C = COACHES.cur, k = PZL[C.id]; if (k) a[1] = C.lines[bad ? 'nudge' : 'praise'][pickOne(k[bad])];
+  const C = COACHES.cur; a[1] = pickOne(C.lines[bad ? 'nudge' : 'praise']);
   sheet(...a);
-  if (k) { AS.el.classList.add('co'); AS.el.querySelector('.d2s-m').innerHTML = C.face(bad ? 'calm' : 'happy'); LX.emit('coach:line', {el:AS.el, id:C.id, text:a[1]}); }
+  AS.el.classList.add('co'); AS.el.querySelector('.d2s-m').innerHTML = C.face(bad ? 'calm' : 'happy'); LX.emit('coach:line', {el:AS.el, id:C.id, text:a[1]});
 }
 function puzzleSolved(d){
   if (d.grade === 'shown') return;

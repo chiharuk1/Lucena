@@ -1,11 +1,11 @@
 /* Lucena Chess service worker, for the installable GitHub Pages copy only (ft/app.js never registers it inside
    the claude.ai artifact). tools/build-pages.py writes VERSION and PRECACHE between the markers.
-   - app shell (PRECACHE + chess.js from cdnjs): cache first, refreshed as a whole when VERSION changes;
+   - app shell (PRECACHE): cache first, refreshed as a whole when VERSION changes;
      a new version waits until the page asks for it ('skip-waiting'), so one page never mixes two versions
    - navigations: the cached index.html, so the app opens offline
    - feed.json, yt/ thumbnails, voice/ recordings (once heard), Google Fonts: stale-while-revalidate in a runtime cache
    - anything else, non-GET and range requests: straight to the network */
-const VERSION = /*VERSION*/'ba91c58c0faf'/*END*/;
+const VERSION = /*VERSION*/'49887791ddd9'/*END*/;
 const PRECACHE = /*PRECACHE*/[
 "index.html",
 "botphotos.js",
@@ -185,6 +185,7 @@ const PRECACHE = /*PRECACHE*/[
 "ft/anime3d.js",
 "ft/animefx.js",
 "ft/app.js",
+"ft/basics.js",
 "ft/clock.js",
 "ft/coaches.js",
 "ft/coachpick.js",
@@ -196,6 +197,7 @@ const PRECACHE = /*PRECACHE*/[
 "ft/history.js",
 "ft/hub.js",
 "ft/human.js",
+"ft/info.js",
 "ft/jigsaw.js",
 "ft/online.js",
 "ft/phil.js",
@@ -215,6 +217,7 @@ const PRECACHE = /*PRECACHE*/[
 "icons/icon-512-maskable.png",
 "icons/icon-512.png",
 "icons/icon.svg",
+"img/aristotle.webp",
 "img/bots/albon.jpg",
 "img/bots/antonelli.jpg",
 "img/bots/doncic.jpg",
@@ -225,6 +228,8 @@ const PRECACHE = /*PRECACHE*/[
 "img/bots/russell.jpg",
 "img/bots/sga.jpg",
 "img/bots/verstappen.jpg",
+"img/nietzsche.webp",
+"img/socrates.webp",
 "manifest.webmanifest",
 "philbots.js",
 "sf/stockfish-17.1-lite-single-03e3232.js",
@@ -275,6 +280,7 @@ const PRECACHE = /*PRECACHE*/[
 "skins/t-rb.webp",
 "skins/t-rbr.webp",
 "skins/t-wil.webp",
+"vx/chess.js",
 "vx/engine.js",
 "vx/go.js",
 "vx/ui.js",
@@ -284,7 +290,7 @@ const PRECACHE = /*PRECACHE*/[
 "vx/worker.js",
 "world.json"
 ]/*END*/;
-const CDN = ['https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js'];
+const CDN = [];
 const SHELL = 'lucena-shell-' + VERSION, RT = 'lucena-rt-1';
 const BASE = new URL('./', self.location).href, INDEX = new URL('index.html', BASE).href;
 const OWN = new Set(PRECACHE.map(p => new URL(p, BASE).href));

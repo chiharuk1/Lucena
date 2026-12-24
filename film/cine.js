@@ -3,12 +3,12 @@
    in Blender from modelled pieces (film/hero-NN.jpg, film/fall-NN.jpg) and driven by the scroll with damping; the others are stills
    with a slow push in. window.CINE.fall(canvas) plays the falling king once (ft/duo2.js uses it on the win card). */
 (() => {
-const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } };
+const RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)'); } catch(e){ return {matches:false}; } })(), reduced = () => RM.matches;
 const N = window.CINE_N, film = document.querySelector('.film'), cv = document.getElementById('film-cv');
 if (!film || !cv) return;
 const ctx = cv.getContext('2d'), cache = {};
 const pad = n => String(n).padStart(2, '0');
-function img(src){ let i = cache[src]; if (!i) { i = cache[src] = new Image(); i.decoding = 'async'; i.onload = () => { i.ok = true; kick(); }; i.src = src; } return i; }
+function img(src){ let i = cache[src]; if (!i) { i = cache[src] = new Image(); i.decoding = 'async'; i.onload = () => { const go = () => { i.ok = true; kick(); }; i.decode ? i.decode().then(go, go) : go(); }; i.src = src; } return i; }
 const seq = (name, k) => img(`film/${name}-${pad(k)}.jpg`);
 /* fx: where the subject sits across the picture, for narrow screens */
 const SC = [
@@ -20,8 +20,16 @@ const SC = [
 ].map(s => (s.el = document.getElementById(s.el), s));
 const clamp = v => Math.max(0, Math.min(1, v));
 let W = 0, H = 0, cur = -1, raf = 0, seen = false, onFilm = null;
+/* on a computer that cannot keep up, the picture is drawn with fewer points (its own files are 960 wide, so little is lost),
+   and everything that moves goes by the clock, not by the number of frames: it takes as long on a slow machine as on a fast one */
+let Q = (() => { try { return Math.max(.5, Math.min(1, +sessionStorage.getItem('film.q') || 1)); } catch(e){ return 1; } })(), slow = 0, seenAt = 0, dt = 16.7, run = false, still = true, rest = 0;
+const ease = a => 1 - Math.pow(1 - a, dt / 16.7);
+function pace(now){
+  const gap = now - seenAt; seenAt = now; dt = run && gap > 0 ? Math.min(gap, 200) : 16.7; if (!run || gap <= 0) return;   // run: this picture was asked for by the one before it
+  slow = slow * .9 + (gap > 24 ? .1 : 0) + (gap > 48 ? .06 : 0); if (slow > .6 && Q > .5) { Q = Math.max(.5, Q * .75); slow = 0; size(); try { sessionStorage.setItem('film.q', Q); } catch(e){} }
+}
 function size(){
-  const d = Math.min(1.5, devicePixelRatio || 1), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d);
+  const d = Math.min(1.5, devicePixelRatio || 1, Math.sqrt(3.2e6 / Math.max(1, cv.clientWidth * cv.clientHeight))) * (still ? 1 : Q), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d);
   if (w && (w !== W || h !== H)) { W = cv.width = w; H = cv.height = h; return true; }
 }
 /* ---------- the mouse (computers only): the camera leans and orbits with it, a warm light follows it over the pieces, and the
@@ -29,7 +37,7 @@ function size(){
 const M = {on:false, tx:0, ty:0, x:0, y:0, k:0, l:0, px:0, py:0};
 const FINE = (() => { try { return matchMedia('(hover: hover) and (pointer: fine)').matches; } catch(e){ return false; } })() && !reduced();
 function lean(){
-  const ready = M.on && intro && performance.now() - intro > 900, a = .075; M.x += (M.tx - M.x) * a; M.y += (M.ty - M.y) * a; M.k += ((ready ? 1 : 0) - M.k) * .045; M.l += ((ready && M.in ? 1 : 0) - M.l) * .06;
+  const ready = M.on && intro && performance.now() - intro > 900, a = ease(.075); M.x += (M.tx - M.x) * a; M.y += (M.ty - M.y) * a; M.k += ((ready ? 1 : 0) - M.k) * ease(.045); M.l += ((ready && M.in ? 1 : 0) - M.l) * ease(.06);
   return Math.abs(M.tx - M.x) + Math.abs(M.ty - M.y) > .002 || Math.abs((ready ? 1 : 0) - M.k) > .003 || Math.abs((ready && M.in ? 1 : 0) - M.l) > .003 || (M.on && !ready);
 }
 if (FINE) {
@@ -67,17 +75,51 @@ function setting(s, pic){
 const eo = t => 1 - Math.pow(1 - t, 4);
 function word(k, show, t, pic, mk, zoom){
   const s = SC[k]; if (!font || show <= 0 || !pic || !pic.ok) return; const g = setting(s, pic), n = s.word.length;
+  const Y0 = Math.max(0, Math.floor(g.y - g.fs * 1.15)), Y1 = Math.min(H, Math.ceil(g.y + g.fs * .27)), bh = Y1 - Y0; if (bh <= 0) return;
   if (tc.width !== W || tc.height !== H) { tc.width = W; tc.height = H; }
-  tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, W, H); tx.font = FACE.replace('100px', g.fs.toFixed(1) + 'px'); tx.textBaseline = 'alphabetic';
+  tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, Y0, W, bh); tx.font = FACE.replace('100px', g.fs.toFixed(1) + 'px'); tx.textBaseline = 'alphabetic';
   const c = tx.createLinearGradient(0, g.y - g.fs * .78, 0, g.y + g.fs * .1); c.addColorStop(0, '#E2C8A2'); c.addColorStop(.55, '#B98654'); c.addColorStop(1, '#6A4022'); tx.fillStyle = c;
-  tx.save(); tx.beginPath(); tx.rect(0, 0, W, g.y + g.fs * .26); tx.clip();
-  const dx = reduced() ? 0 : (.5 - t) * W * .035, d = W / Math.max(1, cv.clientWidth), wx = -M.x * M.k * W * .005, wy = -M.y * M.k * H * .005;
-  for (let i = 0; i < n; i++) { const p = k === 0 && i === 0 && lead ? 1 : eo(clamp(show * 1.7 - i * .7 / n)); if (p <= 0) continue; tx.globalAlpha = Math.min(1, p * 1.6); let up = 0; if (M.l > .001) { const cx = g.x + (g.off[i] + (i + 1 < n ? g.off[i + 1] : g.off[i] + g.fs * .45)) / 2, u = (M.px * d - cx) / (g.fs * .42), v = (M.py * d - (g.y - g.fs * .3)) / (g.fs * .9); up = M.l * Math.exp(-u * u - v * v) * g.fs * .085; }
-    tx.fillText(s.word[i], g.x + g.off[i] + (k ? dx : 0) + wx, g.y + (1 - p) * g.fs * .8 - up + wy); }
-  tx.restore(); tx.globalAlpha = 1;
-  if (mk && mk.ok) { tx.globalCompositeOperation = 'destination-out'; put(mk, 1, zoom, s.fx, tx); }
-  ctx.drawImage(tc, 0, 0);
+  tx.save(); tx.beginPath(); tx.rect(0, Y0, W, bh); tx.clip();
+  const dx = reduced() ? 0 : (.5 - t) * W * .035, d = W / Math.max(1, cv.clientWidth), wx = -M.x * M.k * W * .005, wy = -M.y * M.k * H * .005, now = performance.now(); LET = [];
+  for (let i = 0; i < n; i++) {
+    const p = k === 0 && i === 0 && lead ? 1 : eo(clamp(show * 1.7 - i * .7 / n)); if (p <= 0) continue; tx.globalAlpha = Math.min(1, p * 1.6);
+    const w = i + 1 < n ? g.off[i + 1] - g.off[i] : tx.measureText(s.word[i]).width; let up = 0; const cx0 = g.x + g.off[i] + w / 2;
+    if (M.l > .001) { const u = (M.px * d - cx0) / (g.fs * .42), v = (M.py * d - (g.y - g.fs * .3)) / (g.fs * .9); up = M.l * Math.exp(-u * u - v * v) * g.fs * .085; }
+    const x = g.x + g.off[i] + (k ? dx : 0) + wx, y = g.y + (1 - p) * g.fs * .8 - up + wy; if (p > .9) LET.push({k, i, x:x / d, y:(y - g.fs * .74) / d, w:Math.min(w, g.fs * .8) / d, h:g.fs * .82 / d, fs:g.fs / d});
+    const pp = POP.t[k + ':' + i]; let e = pp ? (now - pp) / 620 : 1;
+    if (e < 1) { const z = 1 + .34 * Math.exp(-4.6 * e) * Math.sin(e * 15 + .5), r = .16 * Math.exp(-4 * e) * Math.sin(e * 17) * (i % 2 ? 1 : -1), mx = x + w / 2, my = y - g.fs * .3; tx.save(); tx.translate(mx, my); tx.rotate(r); tx.scale(z, z); tx.fillText(s.word[i], -w / 2, g.fs * .3); tx.restore(); }
+    else tx.fillText(s.word[i], x, y);
+  }
+  if (mk && mk.ok) { tx.globalAlpha = 1; tx.globalCompositeOperation = 'destination-out'; put(mk, 1, zoom, s.fx, tx); }
+  tx.restore(); tx.globalAlpha = 1; tx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(tc, 0, Y0, W, bh, 0, Y0, W, bh);
 }
+/* ---------- press a letter: it springs, chess pieces fly out of it, and it sounds. Every letter has its own note.
+   POP.make(n) returns the things that fly out and POP.sound(i) plays; ft/xmas.js puts presents and a jingle in their place ---------- */
+let LET = [];
+const POP = {t:{}, bits:[], art:null,
+  pics(list){ return list.map(s => { const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(s.replace(/<svg /, `<svg ${/xmlns=/.test(s) ? '' : 'xmlns="http://www.w3.org/2000/svg" '}width="90" height="90" `)); return i; }); },
+  make(){ return this.art || (this.art = typeof svgFor === 'function' ? this.pics([...'pnbrqk'].map(p => svgFor('classic', 'w', p))) : []); },
+  sound(i){ const a = window.SND && SND.pack() !== 'off' && SND.vol() > 0 && SND.ctx(); if (!a) return; const c = a.c, t0 = c.currentTime + .005, f = [392, 440, 523.25, 587.33, 659.25, 783.99, 880][i % 7];
+    const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f * .5, t0); o.frequency.exponentialRampToValueAtTime(f * 1.9, t0 + .055); g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.5, t0 + .006); g.gain.exponentialRampToValueAtTime(.0001, t0 + .11); o.connect(g); g.connect(a.out); o.start(t0); o.stop(t0 + .13);
+    [[1, .28, .9], [2.76, .09, .4], [5.4, .04, .2]].forEach(([m, v, l]) => { const q = c.createOscillator(), h = c.createGain(); q.frequency.value = f * m; h.gain.setValueAtTime(.0001, t0 + .05); h.gain.exponentialRampToValueAtTime(v, t0 + .058); h.gain.exponentialRampToValueAtTime(.0001, t0 + .05 + l); q.connect(h); h.connect(a.out); q.start(t0 + .05); q.stop(t0 + .1 + l); }); }
+};
+function pop(l){
+  POP.t[l.k + ':' + l.i] = performance.now(); POP.sound(l.i, l); if (reduced()) { POP.t = {}; return; }
+  const A = POP.make(), n = POP.n || 11; for (let j = 0; j < n && A.length; j++) { const a = -Math.PI / 2 + (j / (n - 1) - .5) * 2.1 + (Math.random() - .5) * .3, v = l.fs * (1.5 + Math.random() * 1.5); POP.bits.push({im:A[(j * 5 + l.i) % A.length], x:l.x + l.w / 2 + Math.cos(a) * l.w * .2, y:l.y + l.h * .45, vx:Math.cos(a) * v, vy:Math.sin(a) * v, r:(Math.random() - .5), vr:(Math.random() - .5) * 9, s:l.fs * (.11 + Math.random() * .1) * (POP.big || 1), t:0, life:1.15 + Math.random() * .5}); }
+  if (POP.bits.length > 90) POP.bits.splice(0, POP.bits.length - 90);
+  kick();
+}
+function bits(){
+  if (!POP.bits.length) return; const d = W / Math.max(1, cv.clientWidth), s = Math.min(.05, dt / 1000), G = cv.clientHeight * 2.1;
+  POP.bits = POP.bits.filter(b => (b.t += s) < b.life);
+  for (const b of POP.bits) { b.vy += G * s; b.vx *= Math.pow(.35, s); b.x += b.vx * s; b.y += b.vy * s; b.r += b.vr * s; if (!b.im.complete || !b.im.naturalWidth) continue;
+    const z = b.s * Math.min(1, b.t * 14) * d; ctx.globalAlpha = Math.min(1, (b.life - b.t) * 3.2); ctx.setTransform(Math.cos(b.r), Math.sin(b.r), -Math.sin(b.r), Math.cos(b.r), b.x * d, b.y * d); ctx.drawImage(b.im, -z / 2, -z / 2, z, z); }
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+}
+const letterAt = e => { if (!LET.length || e.target.closest('a,button,input,.btn')) return null; const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; return LET.find(l => x >= l.x && x <= l.x + l.w && y >= l.y && y <= l.y + l.h) || null; };
+film.addEventListener('click', e => { const l = letterAt(e); if (l) pop(l); });
+film.addEventListener('pointermove', e => { if (e.pointerType !== 'touch') film.style.cursor = letterAt(e) ? 'pointer' : ''; }, {passive:true});
 /* the box of the first letter on screen, for the loading screen to land on */
 function firstLetter(){
   const s = SC[0], pic = img(s.a); if (!font || !pic.ok || !W) return null; const g = setting(s, pic), d = W / cv.clientWidth, m = tx.measureText('L'), f = g.fs / 100, b = cv.getBoundingClientRect();
@@ -106,11 +148,17 @@ function scene(k, t, alpha, show){
   let mk = null; for (let q = Math.round(f), n = 0; n < s.n && !(mk && mk.ok); n++) mk = mask(s.seq, Math.max(0, q - n));
   word(k, show, t, img(s.a), mk, 1);
 }
-function draw(){
-  raf = 0; const over = seen && film.getBoundingClientRect().bottom > innerHeight * .55; if (over !== onFilm) document.documentElement.classList.toggle('on-film', onFilm = over);
+let GL = null;
+function glow(){
+  if (GL) return GL; GL = document.createElement('canvas'); GL.width = GL.height = 256; const x = GL.getContext('2d'), g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+  g.addColorStop(0, 'rgba(128,114,98,.92)'); g.addColorStop(.45, 'rgba(118,100,82,.52)'); g.addColorStop(1, 'rgba(110,90,72,0)');   // at most about twice as bright: a full channel here would burn dark pixels out
+  x.fillStyle = g; x.fillRect(0, 0, 256, 256); return GL;
+}
+function draw(now){
+  raf = 0; pace(now || performance.now()); run = false; const over = seen && film.getBoundingClientRect().bottom > innerHeight * .55; if (over !== onFilm) document.documentElement.classList.toggle('on-film', onFilm = over);
    if (!seen || document.hidden || !film.offsetHeight) return;
   const moving = FINE && lean(), to = where(); if (cur < 0 || reduced() || Math.abs(to - cur) > 1.6) cur = to;
-  cur += (to - cur) * .13;
+  cur += (to - cur) * ease(.13);
   const k = Math.min(SC.length - 1, Math.floor(cur)), t = cur - k;
   ctx.fillStyle = '#050404'; ctx.fillRect(0, 0, W, H);
   /* the next picture dissolves in as the words change places */
@@ -119,17 +167,18 @@ function draw(){
   const up = k ? 1 : reduced() ? 1 : intro ? clamp((performance.now() - intro) / 1500) : 0;
   scene(k, SC[k].seq ? own * .6 : own, 1, Math.min(up, 1 - clamp(inn * 1.6))); if (inn > 0) scene(k + 1, 0, inn * inn * (3 - 2 * inn), clamp((inn - .3) / .7));
   if (M.l > .004) {   // the light: brightens what is already lit, so black stays black
-    const d = W / Math.max(1, cv.clientWidth), x = M.px * d, y = M.py * d, R = Math.max(W, H) * .30, g = ctx.createRadialGradient(x, y, 0, x, y, R);
+    const d = W / Math.max(1, cv.clientWidth), x = M.px * d, y = M.py * d, R = Math.max(W, H) * .30;
     ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = `rgba(112,96,84,${(.34 * M.l).toFixed(3)})`; ctx.fillRect(0, 0, W, H);
-    g.addColorStop(0, `rgba(128,114,98,${(.92 * M.l).toFixed(3)})`   /* at most about twice as bright: a full channel here would burn dark pixels out */); g.addColorStop(.45, `rgba(118,100,82,${(.52 * M.l).toFixed(3)})`); g.addColorStop(1, 'rgba(110,90,72,0)');
-    ctx.globalCompositeOperation = 'color-dodge'; ctx.fillStyle = g; ctx.fillRect(x - R, y - R, R * 2, R * 2); ctx.globalCompositeOperation = 'source-over';
+    ctx.globalCompositeOperation = 'color-dodge'; ctx.globalAlpha = M.l; ctx.drawImage(glow(), x - R, y - R, R * 2, R * 2); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
-  if (moving || (!k && intro && up < 1)) kick();
-  if (Math.abs(to - cur) > .0004) kick();
+  bits(); const tp = performance.now(); let busy = POP.bits.length > 0; for (const q in POP.t) if (tp - POP.t[q] < 640) busy = true; else delete POP.t[q];
+  if (busy || moving || (!k && intro && up < 1) || Math.abs(to - cur) > .0004) { run = true; if (Q < 1) { clearTimeout(rest); rest = setTimeout(() => { still = true; if (size()) kick(); }, 260); if (still) { still = false; size(); } } kick(); }   // once it stands still it is drawn sharp again
 }
 function kick(){ if (!raf) raf = requestAnimationFrame(draw); }
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.closest('.sc').classList.add('in'); io.unobserve(e.target); } }), {threshold:.12});
 SC.forEach(s => io.observe(s.el.querySelector('.cta')));
+const nearby = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('near', e.isIntersecting)));   // what cannot be seen does not move
+SC.forEach(s => nearby.observe(s.el));
 let loaded = false;
 function load(){ if (loaded) return; loaded = true; img(SC[0].a); mask('hero', 0); if (reduced()) { SC.forEach(s => s.m ? mask(s.m) : mask(s.seq, s.n - 1)); return; }
   for (let i = 0; i < N.hero; i++) { seq('hero', i); mask('hero', i); }
@@ -257,7 +306,7 @@ if (FINE) {
   });
   const list = document.querySelector('#home .quick'), PIC = {vx:'s-neon', ana:'b-slate', rev:'s-cinema', tour:'s-marble', skins:'s-ruby', games:'s-library'}, fl = document.createElement('div'); fl.className = 'trail'; fl.setAttribute('aria-hidden', 'true'); document.body.appendChild(fl);
   let x = 0, y = 0, X = 0, Y = 0, q = 0, now = '', open = false;
-  const run = () => { const vx = X - x; x += vx * .13; y += (Y - y) * .13; fl.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) rotate(${Math.max(-9, Math.min(9, vx * .05)).toFixed(2)}deg)`; q = open || Math.abs(vx) > .5 ? requestAnimationFrame(run) : 0; };
+  let rt = 0; const run = tm => { const f = 1 - Math.pow(.87, rt && tm - rt < 120 ? (tm - rt) / 16.7 : 1); rt = tm; const vx = X - x; x += vx * f; y += (Y - y) * f; fl.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) rotate(${Math.max(-9, Math.min(9, vx * .05)).toFixed(2)}deg)`; q = open || Math.abs(vx) > .5 ? requestAnimationFrame(run) : 0; };
   if (list) {
     list.addEventListener('pointermove', e => { const t = e.target.closest('.qtile'), n = t && PIC[t.dataset.t]; X = e.clientX + 150; Y = e.clientY; if (!open) { x = X; y = Y; }
       if (n && n !== now) { now = n; const i = new Image(); i.src = `skins/${n}.webp`; i.alt = ''; fl.appendChild(i); requestAnimationFrame(() => i.classList.add('on')); [...fl.children].slice(0, -1).forEach(o => { o.classList.remove('on'); setTimeout(() => o.remove(), 450); }); }
@@ -268,7 +317,7 @@ if (FINE) {
 /* ---------- scrolling with weight: the wheel sets a target and the page glides to it ---------- */
 {
   let to = 0, at = 0, r = 0; const fine = (() => { try { return matchMedia('(pointer: fine)').matches; } catch(e){ return false; } })(), PAGES = ['home', 'skins', 'news', 'tour', 'rank', 'about', 'ach'];
-  const glide = () => { at += (to - at) * .115; if (Math.abs(to - at) < .6) { at = to; r = 0; } else r = requestAnimationFrame(glide); scrollTo(0, at); };
+  let gt = 0; const glide = tm => { const g = tm - gt; gt = tm; at += (to - at) * (1 - Math.pow(.885, g > 0 && g < 150 ? g / 16.7 : 1)); if (Math.abs(to - at) < .6) { at = to; r = 0; } else r = requestAnimationFrame(glide); scrollTo(0, at); };
   const inner = (n, dy) => { for (; n && n !== document.body && n.nodeType === 1; n = n.parentNode) { const o = getComputedStyle(n).overflowY; if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight + 1 && (dy > 0 ? n.scrollTop + n.clientHeight < n.scrollHeight - 1 : n.scrollTop > 0)) return true; } return false; };
   if (fine && !reduced()) addEventListener('wheel', e => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY) || !PAGES.includes(mode) || document.querySelector('dialog[open]') || document.documentElement.classList.contains('ld-on') || inner(e.target, e.deltaY)) return;
@@ -277,7 +326,7 @@ if (FINE) {
   }, {passive:false});
   addEventListener('keydown', () => { if (r) { cancelAnimationFrame(r); r = 0; } }); addEventListener('pointerdown', () => { if (r) { cancelAnimationFrame(r); r = 0; } });
 }
-window.CINE = {redraw:kick, fall(c){
+window.CINE = {redraw:kick, POP, pop, letters:() => LET, get q(){ return Q; }, fall(c){
   c.width = 960; c.height = 540; const x = c.getContext('2d'), n = N.fall; let t0 = 0;
   for (let i = 0; i < n; i++) seq('fall', i);
   if (reduced()) { const e = seq('fall', n - 1), go = () => x.drawImage(e, 0, 0, 960, 540); e.ok ? go() : e.addEventListener('load', go); return; }

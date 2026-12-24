@@ -241,9 +241,9 @@ select{cursor:pointer}
 .linkbtn:hover{text-decoration:underline;text-underline-offset:3px}
 
 /* feel: quick hover and press feedback, page enter, reduced motion */
-.btn,.seg button,nav.tabs button,.chips button,.hfoot button,.opt,.oppcard,.tile,.ocard,.ncard,.vcard,.vxcard,.acard,.rkrow,.aline,.vxcbtn,.vxpki,.edp,.mv.click,.qtile,.stat,.xp{transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .1s ease,transform .1s ease,filter .15s ease}
+.btn,.seg button,nav.tabs button,.chips button,.hfoot button,.opt,.tile,.ocard,.ncard,.vcard,.vxcard,.acard,.rkrow,.aline,.vxcbtn,.vxpki,.edp,.mv.click,.qtile,.stat,.xp{transition:background-color .15s ease,border-color .15s ease,color .15s ease,box-shadow .1s ease,transform .1s ease,filter .15s ease}
 .seg button:active,nav.tabs button:active,.chips button:active,.hfoot button:active,.vxcbtn:active,.vxpki:active:not(:disabled),.edp:active,.aline:active,.stat:active{transform:translateY(2px);box-shadow:none}
-.tile:active,.ocard:active,.ncard:active,.vcard:active,.vxcard:active,.acard:active,.oppcard:active,.opt:active,.rkrow:active,.qtile:active{transform:translateY(2px);border-bottom-width:1px}
+.tile:active,.ocard:active,.ncard:active,.vcard:active,.vxcard:active,.acard:active,.opt:active,.rkrow:active,.qtile:active{transform:translateY(2px);border-bottom-width:1px}
 @keyframes pagein{from{opacity:0;transform:translateY(8px)}}
 @keyframes fadein{from{opacity:0}}
 .sheet,.home,section.rank,.aboutpg,.vxsec,.index{animation:pagein .18s ease-out}
@@ -251,8 +251,8 @@ select{cursor:pointer}
 @media (prefers-reduced-motion:reduce){
   *,::before,::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .btn:active:not(:disabled),.btn:disabled,.seg button:active,nav.tabs button:active,.chips button:active,.hfoot button:active,.vxcbtn:active,.vxpki:active,.edp:active,.aline:active,.stat:active,
-  .tile:active,.ocard:active,.ncard:active,.vcard:active,.vxcard:active,.acard:active,.oppcard:active,.opt:active,.rkrow:active,.qtile:active{transform:none}
-  .tile:active,.ocard:active,.ncard:active,.vcard:active,.vxcard:active,.acard:active,.oppcard:active,.opt:active,.rkrow:active,.qtile:active{border-bottom-width:1px;margin-bottom:0}
+  .tile:active,.ocard:active,.ncard:active,.vcard:active,.vxcard:active,.acard:active,.opt:active,.rkrow:active,.qtile:active{transform:none}
+  .tile:active,.ocard:active,.ncard:active,.vcard:active,.vxcard:active,.acard:active,.opt:active,.rkrow:active,.qtile:active{border-bottom-width:1px;margin-bottom:0}
   .btn:active:not(:disabled){box-shadow:0 var(--lip) 0 var(--bl);filter:brightness(.93)}
 }
 
@@ -330,16 +330,35 @@ input[type=range]:focus-visible::-webkit-slider-thumb{border-color:var(--blue);b
 .oc-d{font-size:15px;color:var(--muted);line-height:1.3}
 .oppcur .btn{flex:none}
 .opppick .lbl2{margin:0}
-.oppg h4{margin:14px 0 8px;font-size:13px;text-transform:none;letter-spacing:0;color:var(--muted);font-weight:600}
-.oppcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:10px}
-.oppcard{display:flex;gap:10px;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--line);border-bottom-width:1px;border-radius:8px;padding:8px 12px;cursor:pointer;color:var(--ink);font:inherit;min-height:56px;min-width:0}
-.oppcard:hover{background:var(--surface2)}
-.oppcard[aria-pressed="true"]{border-color:var(--blue-line);background:var(--blue-soft)}
-.oppcard .bav{width:40px;height:40px;flex:none}
-.oppcard .t{display:flex;flex-direction:column;min-width:0;line-height:1.2}
-.oppcard b{font-size:16px;font-weight:600;color:var(--ink2)}
-.oppcard .r{font-size:13px;color:var(--blue-tx);font-weight:600}
-.oppcard .s{font-size:13px;color:var(--muted)}
+.oppg h4{margin:16px 0 9px;font-size:13px;letter-spacing:0;color:var(--muted);font-weight:600}
+.oppg:first-child h4{margin-top:4px}
+.oppcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:12px 10px}
+.oppcard{display:grid;place-items:center;aspect-ratio:1;min-width:0;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}
+.oppcard .bav{width:100%;height:auto;aspect-ratio:1;max-width:72px;transition:transform .18s cubic-bezier(.3,1.5,.5,1)}
+.oppcard:hover .bav{transform:scale(1.08)}
+.oppcard[aria-pressed="true"] .bav{outline:3px solid var(--gold);outline-offset:4px;border-radius:50%}
+.ohero{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px 16px;align-items:center;padding:4px 4px 14px;border-bottom:1px solid var(--line)}
+.oh-av{position:relative;width:104px;height:104px}
+.oh-av .bav{width:100%;height:100%;display:block}
+.oh-av i{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+.oh-av.talk i{animation:ohtalk 1.1s ease-out infinite}
+@keyframes ohtalk{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--bc,#C98F5C) 80%,transparent)}to{box-shadow:0 0 0 16px transparent}}
+.oh-say{position:relative;margin:0;padding:11px 14px;border-radius:14px;background:var(--surface2);color:var(--ink2);font-size:16px;line-height:1.4}
+.oh-say::before{content:"";position:absolute;left:-7px;top:50%;width:14px;height:14px;margin-top:-7px;background:inherit;transform:rotate(45deg);border-radius:3px}
+.oh-say span{transition:opacity .15s}.oh-say.live span{opacity:.42}.oh-say.live span.on{opacity:1}
+.oh-t{grid-column:1/-1;min-width:0}
+.oh-t b{font-size:21px;font-weight:600;color:var(--ink2)}
+.oh-t .r{margin-left:8px;font-size:16px;color:var(--gold-tx);font-weight:600}
+.oh-t p{margin:2px 0 0;font-size:15px;line-height:1.4;color:var(--muted)}
+.oh-t small{display:block;margin-top:5px;font-size:12px;line-height:1.4;color:var(--muted)}
+.oh-t small a,.oh-t small button{color:inherit;font-size:inherit;min-height:0;padding:0;display:inline}
+.ohero .btn{grid-column:1/-1}
+.oppcur.pick .oc-t{font-weight:600;font-size:19px;color:var(--ink2)}
+#play-panel.picking .opppick{display:flex;flex-direction:column;overflow:hidden}
+#play-panel.picking #opp-grid{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:10px 8px 24px}
+@media (max-height:620px){#play-panel.picking .opppick{display:block;overflow-y:auto}#play-panel.picking #opp-grid{overflow:visible}}
+@media (max-width:420px){.ohero{grid-template-columns:84px minmax(0,1fr)}.oh-av{width:84px;height:84px}}
+@media (prefers-reduced-motion:reduce){.oh-av.talk i{animation:none;box-shadow:0 0 0 5px color-mix(in srgb,var(--bc,#C98F5C) 60%,transparent)}.oppcard .bav{transition:none}.oppcard:hover .bav{transform:none}}
 .oppnote{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.45}
 .sflevel{display:flex;flex-direction:column;gap:10px}
 .chat{padding:12px 20px;border-bottom:1px solid var(--line)}
@@ -645,7 +664,7 @@ section.rank{display:flex;flex-direction:column;gap:14px}
 .edp[aria-pressed="true"]{border-color:var(--blue);box-shadow:inset 0 0 0 2px var(--blue)}
 .lbl2.bad{color:var(--bad-tx)}
 footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);line-height:1.5}
-footer p{margin:0 0 6px}
+footer p{margin:0 0 6px}footer .ft-l{display:flex;flex-wrap:wrap;gap:0 22px}
 
 /* variants tab */
 .vxsec{margin-top:4px}
@@ -786,6 +805,7 @@ addEventListener("load",function(){setTimeout(function(){if(!w.on)end()},1000)})
     <div class="hsec side"></div>
     <nav class="hfoot" aria-label="More from Lucena Chess">
       <button type="button" data-go="about">About Lucena Chess</button>
+      <button type="button" data-go="info">Rulebook and sources</button>
       <button type="button" data-go="open" data-scroll="howto">How to play</button>
       <button type="button" data-go="open">Learn</button>
       <button type="button" data-go="rank">Rankings</button>
@@ -911,9 +931,8 @@ addEventListener("load",function(){setTimeout(function(){if(!w.on)end()},1000)})
       <div class="opp" id="opp">
         <div class="oppcur" id="opp-cur"></div>
         <div class="opppick" id="opp-pick" hidden>
-          <p class="lbl2">Pick an opponent. This starts a new game.</p>
+          <div class="ohero" id="opp-hero"></div>
           <div id="opp-grid"></div>
-          <p class="oppnote">The celebrity bots are fan-made characters inspired by each person's public personality. They are not affiliated with or endorsed by the people named, their teams, Formula 1 or the NBA, and everything they say is invented for fun. Each one plays at the rating shown.</p>
         </div>
       </div>
       <div class="varinfo" id="varinfo" hidden>
@@ -1196,6 +1215,7 @@ addEventListener("load",function(){setTimeout(function(){if(!w.on)end()},1000)})
     <div class="htgo">
       <button class="btn primary" type="button" data-go="play">Play Stockfish</button>
       <button class="btn" type="button" data-go="puz">Try a puzzle</button>
+      <button class="btn" type="button" data-go="info" data-info="rules">Full rulebook</button>
       <button class="btn" type="button" data-go="open">Start the lessons</button>
     </div>
     <p class="htsrc">Rules follow the <a href="https://handbook.fide.com/chapter/E012023" target="_blank" rel="noopener">FIDE Laws of Chess</a> (in force from 1 January 2023), summarised in our own words. Over the board, threefold repetition and the 50-move rule are draws a player claims; most online sites, including this one, apply them automatically.</p>
@@ -1220,16 +1240,12 @@ addEventListener("load",function(){setTimeout(function(){if(!w.on)end()},1000)})
   </dialog>
 
   <footer>
-    <p>Game scores from chessgames.com and the Lichess broadcast archive; puzzles outside the Classics come from classical games between players rated 2600 or more. Every position is replayed from the full game and every solution is checked with Stockfish. The solutions are the moves actually played, except one Classics puzzle that asks for the win both players missed.</p>
-    <p>Game review uses Stockfish in your browser; move labels and accuracy follow the common win-percentage method and are estimates. The philosophers' lines are written for this page; only the lines in quotation marks are things they really wrote. 2026 results on the home page link to their sources.</p>
-    <p>Logo lettering drawn from the UnifrakturCook typeface by j. 'mach' wust and Peter Wiegel (SIL Open Font License 1.1).</p>
-    <p>Coach voices made with Kokoro-82M, an open voice model by hexgrad (Apache License 2.0).</p>
-    <p>The celebrity bots are unofficial fan-made characters; their chat is invented and not said by the real people, who have no connection with this site.</p>
-    <p>Classic pieces by Colin M.L. Burnett (CC BY-SA 3.0). The racing team sets are unofficial fan designs in each team's colours. Pieces and boards in the Skins gallery were modelled and rendered for this site.</p>
+    <p>The bots named after real people are unofficial and their lines are invented. Coach voices are made with AI. Classic pieces by Colin M.L. Burnett (CC BY-SA 3.0). Engine: Stockfish (GPL 3).</p>
+    <p class="ft-l"><button type="button" class="linkbtn" data-go="info" data-info="rules">Rulebook</button><button type="button" class="linkbtn" data-go="info" data-info="credits">Sources and credits</button><button type="button" class="linkbtn" data-go="info" data-info="voices">AI voices</button><button type="button" class="linkbtn" data-go="about">About</button></p>
   </footer>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="vx/chess.js" charset="utf-8"></script>
 <script src="vx/engine.js" charset="utf-8"></script>
 <script src="vx/vdefs1.js" charset="utf-8"></script>
 <script src="vx/vdefs2.js" charset="utf-8"></script>
@@ -2370,28 +2386,9 @@ function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ================= Aristotle ================= */
-const MEDAL = `<svg class="medal" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30.5" fill="#1C1912" stroke="#E3B65A" stroke-width="2"/>
-<path d="M14 58c3-10 9-15 18-15s15 5 18 15" fill="#D9CFBC"/><path d="M27 43l5 9 5-9" fill="none" stroke="#B9AE98" stroke-width="1.5"/>
-<circle cx="32" cy="25" r="10.5" fill="#E8DECB"/><path d="M21.5 26c0 10 5 16 10.5 16s10.5-6 10.5-16c-3 4-6.5 5.5-10.5 5.5S24.5 30 21.5 26z" fill="#BFB39C"/>
-<path d="M27 31.5c3 1.4 7 1.4 10 0" stroke="#8E8370" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-<circle cx="28" cy="24" r="1.2" fill="#3A3428"/><circle cx="36" cy="24" r="1.2" fill="#3A3428"/>
-<g fill="#7FA14A"><ellipse cx="21" cy="21" rx="3" ry="1.4" transform="rotate(-50 21 21)"/><ellipse cx="23.5" cy="16.5" rx="3" ry="1.4" transform="rotate(-30 23.5 16.5)"/><ellipse cx="28" cy="13.6" rx="3" ry="1.4" transform="rotate(-10 28 13.6)"/>
-<ellipse cx="43" cy="21" rx="3" ry="1.4" transform="rotate(50 43 21)"/><ellipse cx="40.5" cy="16.5" rx="3" ry="1.4" transform="rotate(30 40.5 16.5)"/><ellipse cx="36" cy="13.6" rx="3" ry="1.4" transform="rotate(10 36 13.6)"/></g></svg>`;
-const SOC_MEDAL = `<svg class="medal" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30.5" fill="#1C1912" stroke="#E3B65A" stroke-width="2"/>
-<path d="M12 58c3-10 10-15 20-15s17 5 20 15" fill="#CFC6B4"/><ellipse cx="32" cy="26" rx="12" ry="12.5" fill="#E2C9A6"/>
-<path d="M20 27c0 12 5 20 12 20s12-8 12-20c-3 3-7 4-12 4s-9-1-12-4z" fill="#EDEAE2"/>
-<path d="M20.5 23c-1.6-3-.2-5.5 1.6-6.5M43.5 23c1.6-3 .2-5.5-1.6-6.5" stroke="#EDEAE2" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-<path d="M24 22.6q3.5-2 7 0M33 22.6q3.5-2 7 0" stroke="#EDEAE2" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-<circle cx="27.5" cy="25.4" r="1.2" fill="#3A3428"/><circle cx="36.5" cy="25.4" r="1.2" fill="#3A3428"/>
-<ellipse cx="32" cy="30" rx="3.4" ry="2.5" fill="#CDAA84"/><path d="M28.5 35q3.5 1.6 7 0" stroke="#9C8F78" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>`;
-const NIE_MEDAL = `<svg class="medal" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30.5" fill="#1C1912" stroke="#E3B65A" stroke-width="2"/>
-<path d="M12 58c3-10 10-15 20-15s17 5 20 15" fill="#30353D"/><path d="M27 44l5 6 5-6" fill="#E9E4D8"/>
-<ellipse cx="32" cy="27.5" rx="11" ry="13" fill="#E2C9A6"/>
-<path d="M21 25c-.5-9 4.5-14 11-14 7 0 12 4.5 12 12.5-3-4.5-8-6.5-14-5.5-4 .8-7 3.2-9 7z" fill="#4A3A2C"/>
-<path d="M24 23.4l6-1.4M34 22l6 1.4" stroke="#3A2E22" stroke-width="2.2" stroke-linecap="round"/>
-<circle cx="27.5" cy="26.5" r="1.2" fill="#2A241C"/><circle cx="36.5" cy="26.5" r="1.2" fill="#2A241C"/>
-<path d="M32 27.5v4.5" stroke="#B89A76" stroke-width="1.4" stroke-linecap="round"/>
-<path d="M21.5 36c3-4.5 7.5-5 10.5-2.8 3-2.2 7.5-1.7 10.5 2.8-2 3.4-5.5 4.6-10.5 3.2-5 1.4-8.5.2-10.5-3.2z" fill="#4A3A2C"/></svg>`;
+/* drawn hair by hair by tools/draw-philosophers.py */
+const philMedal = id => `<img class="medal" src="img/${id}.webp" alt="" width="384" height="384" decoding="async">`;
+const MEDAL = philMedal('aristotle'), SOC_MEDAL = philMedal('socrates'), NIE_MEDAL = philMedal('nietzsche');
 const PERSONA = {
   aristotle:{name:'Aristotle', medal:MEDAL, lines:COACH},
   socrates:{name:'Socrates', medal:SOC_MEDAL, lines:SOCRATES},
@@ -2629,6 +2626,7 @@ function attempt(from, to){
     PL.pre = {from, to}; B.sel = null; renderBoard(); return;
   }
   const cands = G.moves({verbose:true}).filter(m => m.from === from && m.to === to);
+  if (!cands.length && B.onBad && !(G.get(to) && G.get(to).color === G.turn())) B.onBad(from, to);
   if (!cands.length) { const p = G.get(to); B.sel = p && p.color === G.turn() ? to : null; renderBoard(); return; }
   B.sel = null;
   const rc = BFX.rc; B.onMove(from, to, cands);
@@ -2966,31 +2964,54 @@ document.addEventListener('error', e => { if (e.target.tagName === 'IMG' && e.ta
 function photoCredits(){
   const L = BOTS.filter(botPhoto);
   if (!L.length) return '';
-  return `<details class="photocred"><summary>Photo credits</summary><ul>${L.map(b => { const p = botPhoto(b);
-    return `<li>${esc(b.name)}: ${p.title ? `"${esc(p.title)}" ` : ''}photo by ${esc(p.author || 'unknown')}${p.license ? `, ${p.licenseUrl ? `<a href="${esc(p.licenseUrl)}" target="_blank" rel="noopener">${esc(p.license)}</a>` : esc(p.license)}` : ''}${p.source ? `, via <a href="${esc(p.source)}" target="_blank" rel="noopener">${esc(p.via || 'Wikimedia Commons')}</a>` : ''}${p.changes ? `. ${esc(p.changes)}` : ''}.</li>`; }).join('')}</ul></details>`;
+  return `<ul>${L.map(b => `<li>${esc(b.name)}: ${photoCredit(botPhoto(b))}</li>`).join('')}</ul>`;   // the Info page (ft/info.js)
 }
+const photoCredit = p => `${p.title ? `"${esc(p.title)}", ` : ''}photo by ${esc(p.author || 'unknown')}${p.license ? `, ${p.licenseUrl ? `<a href="${esc(p.licenseUrl)}" target="_blank" rel="noopener">${esc(p.license)}</a>` : esc(p.license)}` : ''}${p.source ? `, via <a href="${esc(p.source)}" target="_blank" rel="noopener">${esc(p.via || 'Wikimedia Commons')}</a>` : ''}${p.changes ? `. ${esc(p.changes)}` : ''}.`;
 const SF_AV = '<svg class="bav" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5" fill="#E9DDCB" stroke="#C98F5C" stroke-width="2.5"/><text x="24" y="29.5" text-anchor="middle" font-size="16" font-weight="900" fill="#06332D" font-family="Hanken Grotesk,system-ui,sans-serif">SF</text></svg>';
 function renderOpp(){
   const box = $('opp'); box.hidden = !!PL.variant;
   $('sf-level').hidden = !!curBot();
   if (PL.variant) return;
   const b = curBot(), open = !$('opp-pick').hidden;
-  $('opp-cur').innerHTML = `${b ? botAvatar(b) : SF_AV}<div class="oc-t"><div class="oc-n">${b ? esc(b.name) : 'Stockfish'}<span class="elo">${b ? b.rating : PL.elo}</span></div><div class="oc-d">${b ? esc(b.tagline) : 'The engine. Set any level from beginner to grandmaster.'}</div></div><button class="btn" type="button" id="opp-change" aria-expanded="${open}" aria-controls="opp-pick">${open ? 'Close' : 'Change'}</button>`;
+  $('opp-cur').classList.toggle('pick', open);
+  $('opp-cur').innerHTML = `${open ? '<div class="oc-t">Choose an opponent</div>' : `${b ? botAvatar(b) : SF_AV}<div class="oc-t"><div class="oc-n">${b ? esc(b.name) : 'Stockfish'}<span class="elo">${b ? b.rating : PL.elo}</span></div><div class="oc-d">${b ? esc(b.tagline) : 'The engine. Set any level from beginner to grandmaster.'}</div></div>`}<button class="btn" type="button" id="opp-change" aria-expanded="${open}" aria-controls="opp-pick">${open ? 'Close' : 'Change'}</button>`;
 }
+/* the picker: rows of faces; the one you click steps forward, says a line (voice/bots, or a coach's own recordings) and can be played */
+const BOT_SAY = {verstappen:"Hi, I'm Max. I don't do small talk, so let's just race to your king.", hamilton:"Hey, I'm Lewis. Take your time, keep it clean, and let's have a good one.", russell:"Right, I'm George. I've got a plan, a backup plan, and a spreadsheet for both.", antonelli:"Ciao, I'm Kimi. I'm still learning this, so please go easy on me for the first ten moves.", piastri:"Hi, I'm Oscar. I'm told this gets exciting at some point. I'll let you know.", albon:"Hey, I'm Alex. I might lose a few pieces, but I promise to be nice about it.", lebron:"What's up, I'm LeBron. I see the whole floor, and I can see your queen from here.", doncic:"Hey, I'm Luka. If I make a crazy move and it works, I meant to do it.", hachimura:"Hi, I'm Rui. I'm pretty quiet, so keep an eye on what my knights are doing.", sga:"I'm Shai. I learned the rules this morning, but the outfit is perfect.", socrates:"Hello, my friend. Before we begin, may I ask you one small question? What is a good move?", aristotle:"Good day. I am Aristotle. Put your pieces where they belong, and the rest will follow.", nietzsche:"I am Nietzsche. Your king looks comfortable. Let us do something about that."};
+const COACH_SAY = {cat:0, raccoon:1, monkey:1, penguin:0, crow:0};
+let oppSel = 'sf';
 function renderOppGrid(){
-  const cur = PL.bot || 'sf';
-  const card = (id, av, name, rating, sub) => `<button type="button" class="oppcard" data-opp="${id}" aria-pressed="${cur === id}">${av}<span class="t"><b>${esc(name)}</b><span class="r">${rating}</span><span class="s">${esc(sub)}</span></span></button>`;
-  $('opp-grid').innerHTML = `<div class="oppg"><h4>Engine</h4><div class="oppcards">${card('sf', SF_AV, 'Stockfish', 'Any level', 'Set the level with the slider')}</div></div>`
-    + BOT_GROUPS.map(([g, label, note]) => { const L = BOTS.filter(b => b.group === g).sort((a, c) => c.rating - a.rating);
-      return L.length ? `<div class="oppg"><h4>${label}</h4>${note ? `<p class="oppnote phnote">${esc(note)}</p>` : ''}<div class="oppcards">${L.map(b => card(b.id, botAvatar(b), b.name, b.rating, b.bio)).join('')}</div></div>` : ''; }).join('')
-    + photoCredits();
+  oppSel = PL.bot || 'sf';
+  const face = (id, av, name, rating) => `<button type="button" class="oppcard" data-opp="${id}" aria-pressed="false" aria-label="${esc(name)}, ${rating}" title="${esc(name)}">${av}</button>`;
+  $('opp-grid').innerHTML = BOT_GROUPS.map(([g, label]) => { const L = BOTS.filter(b => b.group === g).sort((a, c) => a.rating - c.rating);
+    return L.length ? `<div class="oppg"><h4>${label}</h4><div class="oppcards">${L.map(b => face(b.id, botAvatar(b), b.name, b.rating)).join('')}</div></div>` : ''; }).join('')
+    + `<div class="oppg"><h4>Engine</h4><div class="oppcards">${face('sf', SF_AV, 'Stockfish', 'any level')}</div></div>`;
+  oppHero(false);
+}
+function oppHero(talk){
+  const b = BOT(oppSel), ph = b && botPhoto(b), real = b && (b.group === 'f1' || b.group === 'nba'), co = b && b.group === 'coach' && COACHES.list.find(c => c.id === b.face);
+  const line = !b ? '' : co ? co.lines.hello[COACH_SAY[co.id]] : BOT_SAY[b.id] || b.lines.greet[0];
+  $('opp-grid').querySelectorAll('[data-opp]').forEach(x => x.setAttribute('aria-pressed', x.dataset.opp === oppSel));
+  $('opp-hero').innerHTML = `<div class="oh-av" style="--bc:${b ? esc(b.color) : '#C98F5C'}">${b ? botAvatar(b) : SF_AV}<i></i></div>
+    <p class="oh-say" aria-live="polite">${line ? line.split(' ').map(w => `<span>${esc(w)}</span>`).join(' ') : 'I don\'t talk much. I just calculate.'}</p>
+    <div class="oh-t"><b>${b ? esc(b.name) : 'Stockfish'}</b><span class="r">${b ? b.rating : 'Any level'}</span><p>${b ? esc(co ? 'Plays at your level and talks you through your moves. These games aren\'t rated.' : b.bio + (/[.!?]$/.test(b.bio) ? '' : '.')) : 'The engine. Set it anywhere from beginner to grandmaster.'}</p>${real || (b && b.group === 'phil') ? `<small>Fan-made character. ${ph ? 'Picture: ' + photoCredit(ph) + ' ' : ''}<button type="button" class="linkbtn" data-go="info" data-info="bots">About the bots</button></small>` : ''}</div>
+    <button type="button" class="btn primary" data-oppgo>Play ${b ? esc(b.short) : 'Stockfish'}</button>`;
+  if (!talk) return;
+  if (window.VOICE) VOICE.stop();
+  if (!line || !window.VOICE || !VOICE.on) return;
+  const el = $('opp-hero').querySelector('.oh-say'), av = $('opp-hero').querySelector('.oh-av'), W = el.children;
+  VOICE.say(co ? co.id : 'bots', line, {start:() => { el.classList.add('live'); av.classList.add('talk'); }, word:i => { for (let k = 0; k <= i && k < W.length; k++) W[k].classList.add('on'); }})
+    .then(() => { el.classList.remove('live'); av.classList.remove('talk'); });
 }
 $('opp').addEventListener('click', e => {
-  if (e.target.closest('#opp-change')) { const p = $('opp-pick'); p.hidden = !p.hidden; if (!p.hidden) renderOppGrid(); renderOpp(); if (!p.hidden) $('opp-grid').querySelector('[aria-pressed="true"]')?.focus(); return; }
-  const c = e.target.closest('[data-opp]'); if (!c || PL.variant) return;
-  const id = c.dataset.opp;
+  if (e.target.closest('#opp-change')) { const p = $('opp-pick'); p.hidden = !p.hidden; if (window.VOICE) VOICE.stop(); if (!p.hidden) renderOppGrid(); renderOpp(); if (!p.hidden) { const f = $('opp-grid').querySelector('[aria-pressed="true"]'); if (f) { f.focus({preventScroll:true}); f.scrollIntoView({block:'nearest'}); } } else $('opp-change').focus({preventScroll:true}); return; }
+  if (PL.variant) return;
+  const c = e.target.closest('[data-opp]'); if (c) { oppSel = c.dataset.opp; oppHero(true); return; }
+  if (!e.target.closest('[data-oppgo]')) return;
+  const id = oppSel;
   if (id === 'sf') { if (PL.bot) { PL.bot = null; PL.elo = PL.sfElo || 1500; } }
   else if (BOT(id)) { if (!PL.bot) PL.sfElo = PL.elo; PL.bot = id; PL.elo = BOT(id).rating; }
+  if (window.VOICE) VOICE.stop();
   $('opp-pick').hidden = true;
   newGame();
 });
@@ -3119,7 +3140,7 @@ function checkOver(){
   if (!res) { PL.over = false; $('play-coach').hidden = true; return false; }
   PL.over = true; playStatus(msg, kind); botEnd(res);
   if (!PL.logged) { PL.logged = true; if (!PL.gid) PL.gid = newGid(); savePlay(); LX.emit('game:end', gameInfo(res, reason, msg)); }
-  coach($('play-coach'), pickOne(COACHES.cur.lines.game[res]) + ' Press <b>Review game</b> and I will go through it with you.', '', null, {win:'happy', loss:'wow'}[res]);
+  coach($('play-coach'), pickOne(COACHES.cur.lines.game[res]) + ' ' + pickOne(COACHES.cur.lines.after).replace('Review game', '<b>Review game</b>'), '', null, {win:'happy', loss:'wow'}[res]);
   if (!PL.awarded && !PL.resigned && (res === 'win' || res === 'draw')) {
     PL.awarded = true;
     const lvl = PL.minElo || PL.elo;
@@ -3288,8 +3309,9 @@ const CLS = {
 const CLS_ORDER = ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'inaccuracy', 'mistake', 'miss', 'blunder'];
 const VAL = {p:1, n:3, b:3, r:5, q:9, k:100};
 const posKey = fen => fen.split(' ').slice(0, 4).join(' ');
-const BOOK = new Set();
-OPENINGS.forEach(o => { const g = new Chess(); o.moves.split(' ').forEach(s => { if (g.move(s)) BOOK.add(posKey(g.fen())); }); });
+/* every position of the openings, as hashes made by tools/make-book.js: playing them all through here froze a slow computer for seconds */
+const BOOKH = '102fbu5 104lw9n 1052pi1 105r5g 108beqq 108vsxb 1099fq8 10bgy0o 10d2len 10eef3j 10ehi0x 10j23rr 10jsz2d 10ke1c5 10llji0 10ojrqv 10vemch 10wagl4 10xalqo 10xi8up 10xnoxm 10y8g44 114jl6y 115mghs 115oiw1 117ruvw 119qv2e 11bzt0p 11co35k 11d2fb3 11ej48k 11en1h6 11i1gja 11jyk36 11lm7t2 11ma8pl 11mvxf3 11qqi7m 11suvsf 11u45q4 11ub15y 11weh3q 11xbyir 11y0ui9 11y8gwd 121piba 1276v5f 1280giq 12d1mkf 12dotmx 12ei0s7 12eo9vf 12f46st 12jkzic 12lcsx7 12nc3oe 12v1c1z 12v7k8t 12vja90 12wczju 12xjyvr 12yhrg4 12zyweg 1308zp1 130qzab 133258d 1348mml 134ez71 1378fn2 1382wwd 13fcagm 13kgmtj 13nbv4a 13nr7vi 13nu18d 13s13s4 13w12yb 13wpohy 140apw4 140yeri 1438hho 145oaru 149q2z8 14cavhl 14k5pac 14p89je 14tavcs 14teqgb 14ua88t 1512sfj 1518yyv 151ee74 151qwrt 152iqcg 152uku0 152x7ev 154wjoa 15629ht 158e3xl 15aekol 15f413n 15f7875 15grf2g 15ie70x 15j4tq2 15nkwoi 15ov9ci 15p595i 15tymn7 15wa87c 15xhpn7 15y3o10 15ymy56 15z6714 160p0fp 161vim9 1684x1k 169ofu3 16ae5x5 16f6y0s 16g7295 16h707v 16jhj39 16k6bch 16m6c0o 16toxk5 16u59ky 16vu5sm 16x2onl 16x964z 16yq626 16zaukn 17226h1 172kzg3 174efo8 17558k1 17bcde0 17co69e 17eqbgk 17g2et5 17gr668 17jeueh 17kjmnk 17q7rh2 17r9rsh 17te5hx 17u01bz 17vbh7x 17zau5y 182s5ua 184yvmo 186p5dt 18b5igo 18dfon 18e1bl2 18jxwmj 18kcp52 18kelf6 18kokt9 18kryle 18lchrw 18odklk 18ue1ny 18w95hc 18xytn 1931rsv 19330z2 193d94n 198w890 19b197p 19d0hos 19dbdgu 19fxzqm 19g7tpd 19ldg34 19nxbfe 19o6lfw 19qiyhl 19qtssg 19r1q7e 19t5vha 19umqa2 19vh2yh 19vz9nv 19ykw3t 1a21jrh 1a2cusj 1a7xphh 1acimhd 1af8yr3 1aium1b 1aj4t23 1ajxi6l 1akikrc 1ana7ef 1anmr64 1anmx71 1ap259 1ap54rd 1arakbh 1atoks1 1aux1gs 1avz3wd 1awfptm 1b152ln 1b1tawd 1b2npke 1b3g4rk 1b4jpbw 1b7ozrs 1bc8okr 1beg7zl 1bi5zou 1biszrm 1bueepm 1bv69de 1bw3eqa 1bzdtfv 1c212g8 1camtx9 1cbgooe 1cbpqi0 1ce9suo 1cf8c92 1cflld3 1cga19q 1chu3kz 1cip3vg 1cldvp0 1clypiw 1coj05h 1crc4e4 1cti305 1ctnbfq 1cwx6ku 1cxjg0b 1cy8oah 1cytusb 1czin17 1d0wvyk 1d48mmn 1d583j9 1d8luex 1d8wlgx 1d9ttnz 1dbfs83 1dcao4b 1df77uf 1dgnti5 1diozwv 1dishem 1djcsgu 1dk71vw 1dna4es 1dnahkz 1dnfbux 1donxj0 1dptzn 1dtjplb 1dv47md 1dv5zm6 1dzg0mg 1e1rbrc 1e39lc8 1e530gs 1e5lqxl 1e69g3e 1e7cuc8 1e7vvsa 1e8t3dy 1ecpmuu 1ehx6w0 1eitb5b 1ejge28 1enh9x4 1et22yd 1ew0mny 1exwp0k 1eym4u1 1f2b9v 1f2et2y 1f4ttuy 1f5nsni 1f639hc 1f67wxe 1fa59iz 1fd4psr 1fei0pg 1ffjoil 1fhdtfs 1fju84p 1fk7h8x 1fkf6xl 1fkfxua 1fouo8u 1fpln0f 1fr0nlx 1fvcbwj 1fvmkup 1fvw3kr 1g5ch8u 1g5oy1p 1gf2qsl 1glhtuz 1gnypnq 1go34u4 1gq3szy 1grfmsk 1gscuy5 1gvcstn 1gw1qr9 1gw9fss 1gwdw2b 1gyc673 1gzog1l 1h0icok 1h0u1n4 1h4fxgx 1h6kc4w 1h8hcgy 1haak69 1haxwx5 1hdil7s 1hfj3ax 1hgdp6m 1hgjo 1hgs8qy 1hkvcge 1hox21w 1hpqhxq 1ht4mpw 1htwjet 1hwvo2 1hxkm55 1i0ckfc 1i10tqo 1i2cfkt 1i3vwxj 1i40413 1i4j9jn 1i8pqdz 1i9jjt0 1ib7rz4 1ibkdio 1ibz8yt 1iddenf 1iev55u 1ifgvqx 1igznv8 1ihk6qk 1ikg2ns 1in4liw 1iopubv 1iq5xxz 1iqzypj 1isijbv 1it4rh7 1ivngqd 1iwybfd 1izjm48 1j5bb35 1j5hakj 1j87tzm 1j9baeb 1j9j0gd 1jbh9y1 1jetm09 1jgfh25 1jgn6re 1jgo6q3 1jh2vur 1jhe3sk 1jhh3xh 1jie8lb 1jik9xu 1jjitkn 1jklytc 1jnrrd8 1jrjhbr 1jxshy0 1k0xjdj 1k4avx6 1k53na0 1k5yzbs 1k5z1yd 1k842r0 1k8k1sb 1kbvhkw 1kdc621 1kdu7pu 1keixxh 1kfd310 1kfhiz5 1kg3gui 1kkbkhb 1kkffi9 1kkgplh 1kn8yy4 1ko7qcx 1kopcl 1kpvu6x 1kq1qjr 1kt62hs 1kurwb1 1kvqifm 1kwo3xk 1kz9hcg 1l083nx 1l2hv1k 1l3qjoh 1l4x859 1l5kle5 1l6r8qw 1l731di 1l7d3wl 1l8pir 1l8xgru 1l9hv6p 1lb58gs 1lezzbo 1lfn3e0 1lmmtvy 1loth1t 1lqzk9d 1ltbjtd 1ludlmb 1luy1em 1lwm8ck 1lxntxm 1lxyf8x 1lzop01 1m15fnb 1m1mk9j 1mbp0v1 1mbs0hz 1mc8x4y 1miys1 1mksrpw 1mlemd7 1mmqhdp 1mnds5h 1mueohq 1muk2em 1mvjwx1 1mxeznf 1mxfar7 1mxhjy0 1n2je0b 1n3f7wc 1n6wokr 1n8k5eb 1n8n60w 1n9ku88 1n9ye1f 1nealgr 1nfxyss 1nht53n 1ni9zcc 1nitefy 1nllv9t 1nm6j9e 1ntv3kf 1nwp5ww 1o02zyy 1o1eod 1o23ps1 1o48q2j 1o4y97a 1o6rrna 1ofnoz1 1oged4c 1okbgo6 1on1qle 1oq446g 1oqe668 1oqj213 1or6oa9 1owha5f 1owz3pk 1ox1qnp 1ox3sd0 1oxzwvs 1ozx13t 1ozxn7 1p1c3mb 1p2lzei 1p2n2p1 1p6netv 1p6ufk9 1p9k4hy 1pbctxo 1pbrir2 1pe18oj 1pg6vdy 1pj63av 1pnvnzu 1po4wq 1pou156 1pp6l6l 1pqn96f 1pqtcgq 1ptzs56 1puvigw 1pw52gv 1pwzkzn 1py8f2e 1pytz9z 1pzyn4k 1q0iupt 1q0jc5m 1q31i0h 1q4110s 1q4tvya 1q54est 1q5hzof 1q7su17 1qbzbzu 1qco8rc 1qdq286 1qfnzh 1qm27ar 1qqovr0 1qqvi6r 1qrztia 1qsg3h9 1qtbbd5 1qxzeyu 1qzoywk 1r1lijx 1r1tfhg 1r2qyx5 1r3wq9d 1r4smb7 1r65xh7 1r842lx 1r84ses 1rbol9t 1rdhafw 1reebfj 1rf9vjd 1rg50rc 1rjtfm8 1rlao25 1rlkjjx 1rnflh2 1rqmz5f 1ruj3mt 1rvat43 1rvexud 1rx0aaj 1ry48tn 1s038y5 1s07nq5 1s1mzrc 1s254o3 1s3f3o 1s4ispo 1s5cvap 1s5j5is 1s9aw2r 1sb1ugb 1sede52 1segno5 1sf7s8k 1sha6sx 1shwjw4 1sime8i 1sjr1bo 1snz8o5 1sx4l45 1sxg9mf 1syeprm 1t1k4hn 1t20oi5 1t35bun 1t3vogz 1t52ztd 1t8s8rf 1t96zxa 1t9ztho 1tba78t 1tdxsl4 1tfbfe8 1tfxazh 1tnl5i1 1tpm5yb 1trd392 1tsts7g 1tsw32r 1tug16q 1tuixtg 1tz78su 1u4ussk 1u6y7yz 1u7chtv 1uabl3p 1uasopc 1ufu9wh 1ugr01p 1uhy5ic 1uiy7bx 1ukfn34 1uncyb7 1upwbw6 1us6h5c 1v34po5 1v3fw3o 1v42ioi 1v4t0fh 1v5dk3p 1v66dwu 1v7e9on 1v7npk7 1vcdtuz 1ve1ut0 1vhtsm5 1vipu4x 1vmcctb 1vmnhx0 1vr3oui 1vtk3qm 1vun4nf 1vw0zsk 1vy1o66 1vyhflu 1w0n5s9 1w3f451 1w3uy8w 1w4ikml 1w98o9r 1wbx5q1 1wda94q 1wg0jlz 1wgk8p1 1wgnoyp 1wgu8wa 1wiijrv 1wmnuo6 1wmwmq2 1wstrlr 1wuxctt 1wvhdim 1wvw8gk 1wweu8p 1wzqb3d 1x2alvl 1xddfe 1xepywe 1xh5fe3 1xi5ivy 1xklwzu 1xpg54a 1xt83j 1xtfni8 1xtjqgc 1xtpcu0 1xvmyeo 1xwbbnp 1xyaomq 1xyj4nf 1y0za8d 1y4wz7s 1y530jl 1y5gulq 1y71t8b 1y9nxbj 1yaoi0l 1yimdy 1yj10ol 1yooku3 1ystolb 1yu3vx 1ywpwea 1z0pyu4 1zhdar 1zxe6n 21dngh 249dvy 27q57p 2906ry 29wsmb 2c4b3f 2gbdft 2glrp3 2gq3gt 2hb76p 2ikknb 2oqjce 2pj4xg 2teho6 2vtihz 2xmieo 31ypy4 32krnb 3a2gtw 3cho5s 3h662g 3ia8ll 3kk0c5 3qmzl5 3skpxp 3tm6c2 3uvg0k 3wdtru 3xujav 42t5en 44apxo 44sia9 49voij 4arl69 4b4li9 4c75kx 4fq0ro 4hsl2t 4q0djl 4qgmi9 4rubjv 4uj8x4 4xc6yg 4z32ac 4ztl4t 52xoq 534l81 53ezqu 53guu4 54q00u 56kq98 574k2 57o2x5 57uy6r 57v8jy 5bfhqp 5ejh3k 5f5frf 5i4rq0 5iq6lh 5loc8f 5u0npq 5z9yul 5zhghp 62u1f2 65dfee 68mwmt 69fhxo 6gfbzk 6hlvd9 6hpsth 6ivgoo 6oo15i 6rdsiv 6s4jkz 6snpw7 6tch2a 6utv0q 6v0h4s 6wabih 6zyhyh 72bbxs 73i1yb 745fr2 7b6ukt 7bmppz 7c9a7y 7gb0yu 7goai9 7hxqsh 7iqoa7 7jn0ln 7jyjq9 7k9xvp 7ku3bm 7ngmh0 7obowy 7qx4q7 7u4ikx 7v4u5i 7wql32 7x23ie 7yhdbv 7yo7dv 80no40 82az0p 82ggoq 82llqv 83yay0 84emhj 87qbl1 87qguc 8avory 8c4tuf 8e5yrg 8gv50c 8ius4c 8nmxez 8pz5av 8q47n3 8sdccj 8slorj 8ub16e 8ubqwu 8ulhrn 8vkk80 8x6zdn 93zms 96yrg1 97pczz 9atg7q 9b2eeq 9ffzz2 9fvyt1 9i36bb 9ifxlo 9ij5h 9jr148 9rtjfl 9zu7ie a03ycf a1p7et a2072z a5jv9w a6zmvm a8y7gs abkkfk admakx adoe6f adry2b ae1hqr ag175m akfn2g alksto anmdus ap0imu aq9sre ar4mqp argfi3 asgvlq avkjua b1uljb b4axv2 b6wpto ba1im8 bh2vct bhx2gx bi9ads bifwjb bkvjvx blxwhc bma5sp bmgxf7 bncoyn br6q1c bra24v brwmpc bs7pdd bt76if bxezp1 bypf33 bzsj2n c0sryq c0tx1z c1j3ng c63frb c9a89x caitfz cfhgxw cfu27z cfv3lw cglwxu cgo0nl cl9xoz clf4y5 cmlv62 cmubvp cqukn2 crtg63 csp5zf ctxed4 d3hl6b d3j7bt d4e8tj d6auma d7c6a4 db6y4a dck64d de2yns di0po7 dkp5ok dkvf93 dlbej4 dlfh1n dlwlm8 dndxbz dox7wn dpnrfd dr2av drn7ze ds78hj dt1y87 du0cn3 dua76q dw9xmp dwob67 dybyj8 e0ledc e0oey1 e2izxl e8k9tl e9ee10 e9wdy8 eb0ogl ebmn9 ec2kc6 ec3u15 efwy90 eho6w9 ehwhq4 ei1pco ejkdj2 ejy99h ek3eb3 el5ltk el5qm7 elrmtb els3ux em4161 em89wq esioze etjlc2 eu5113 ewgub3 ezkyxv f1yqzt f21zet f3fe6q f4ghco f6ts61 f8o87i fba4uy fezvox ff6ipo fhdcw4 ficxfb fiw3k1 fl4b0s fm713t fmc0xu fo6veh fprc9z fr5az9 frrpsx ftkvp7 fueqan fv13iq g3bl7p g4ey48 g8u5yy g95gpt g9chcy gc4p5c gct3op geiipu gerfi1 gfj0ov ggp4a9 gjnjf1 gn3270 gn66ry gn7yok gn932t gofcbp goy7dw gtfhio gu2hvk gu8ke4 gubks1 gwt31d gxap90 gxvjmv h1bk84 h8jnn0 h9pqsu hail4o hb0fxh hedk0x hev5bf hgysd hhyt16 hirjra hkgeeu hkhi86 hkk5jg hmc83d hnh0cw hnpyxn ho1s8w hrwx31 i9o7mt idnl89 iea9h1 ig6srw io42s8 iow1dc ipiywv iq9hbm iqouqv izbz32 j1qp57 j27t25 j2bdpf j36hlz j444uv j5706q j60pn4 j7ppnm j8i30p j99ptr jbe8h6 jdt8e3 jdv9v3 jfdjym jjp3re jkmgao jlg91x jm1gzw jm36mu joum91 jtzyun jx6aqt jy6s3s jysail jz17u7 jz34xn jzhvl9 k19s7j k1vtci k1wayb k1zk82 k26v3n k4sw37 k5k8pd k6jajw kbk9jr kerbr3 kfik47 khqt2t ki1bt7 kkh0ew kn1qup kntm4h krxke0 ksjcy5 kufrtb ky2gu1 kyio4 l0pxil l49ji l5nry2 l8uuf4 lbakul lbavj9 lbef9g lg8czr lqfnem lrw4o4 lt1f10 lue1zo lxz11n lz0xe3 m0mi8n m1xtbu m2eb3t m4h3pq m4k4xj m7em0 m7l4gk m7l85u m90qa9 mb9y60 mbi9ek mg5jsd mhz2sq mj9oh1 mlnuh2 mmdqqq moi0e1 mq70y5 mrgf2l mrz29k mucng0 mugas9 mukqyq muwgi8 mvoa0h mxslfi my4sdy mycl5l mye93p mz3ps1 n1c22u n2etwo n2oio3 ncgdso negcpw nev4jr nfiiag nhqedy ni9b64 nii0zi np25s6 nslzng nss8r nsu5yk ntflhn ntw3ot nvak9p nw41p6 o0v7q4 o1taz3 o533ms o6oout o85504 o8rf11 o9l1o7 ofoljd ofs7b5 ofxd5w ohkknq oi8wwi oin087 oj2nn6 oj3omy ojoiry olzx3a oonsfu opeb54 opq90w ot5xdm ou3i27 ovkrt8 oy3r2l oyy7dh ozvyus p06qxe p1be05 p4hcwq p578mr p83aah p8q8uv p8vjj6 ped02i pgvn9n pgxmqu ph2lro phafoy pht0ec pifq00 pitljc pjtwdz pjxhdf pntp8l pot2tn ppp7b q2n3jk q47gum q69wt6 q7vwdv q84k5x q8g7xc qbgjfr qbn607 qbyzkq qeyj44 qgr13t qhxmdp qjm60k qk65du qle0s qmcprj qmrq0k qnsts7 qqgnrv qszf0r qt67pj qvdni3 qxrxby r171ua r1gyjf r7wwlu r8rlsp rayn1z rc6crl rcrdhx rdat5y rfu2sq rg6sjl rjk1q8 rkoaz8 rkteil rl6qij rl8clk rldgxs rmuamr rmya4n rnswlh rps3z8 rpvj50 rvf9qd rw19xm rwgzr s47yot s5nnhq s5yciq sd3kfe sdvchk sg1p0n shcyks shkhay sl4pzv smsr77 sn9395 sq8ljk ssydep suerzu swfghs sz4hq2 t2wt09 t4fn8j t4ntwj t8jhb2 ta9atx tcp7gj tcyknd td5wxa tey3yf tfhbbu tm4fn9 to0vkm tqu9sg ttchxh tumuuj tv0h1w twi36z txfnjc ty4mwv u4gc4g u86kf0 u8n9cj uguk6f uherin ukiv5o ukk28n uo7pol uwc1zc uwuw13 uxg5k uzaqgb v1i0e6 v1negw v1tnwd v54jb2 v58xn8 va9hor vb0hrh vcy82w vd3k5f ve72tq vhzx3z vic17u viptnk vkmygw vlcnz9 vssgkk vyc954 w50vjy w8dtdk w9faqy wbkhem weuac1 wf0nef wfc3jm wh1b7w wjftr wkt9qh wlfuec wlo2he wogvqv wqxzos wqyxqt wuc9us wvl8ok wz46yi x1224g x18mqj x3e4ah x9mdqm x9pzm5 xc7k49 xdeli9 xer3u3 xhwbyb xnojd5 xx0st3 y1mau6 y7obly yd1azj ydk488 yhvb0a yj6w4x yl10eq ympk3t yo2moj ypf3n3 yty25o yvbb83 ywkb2e yxk4vn yy1ut0 yypz0n z1jvkl z1rqow z1v8fc z2313k z2mr9p z35lgf z3xf1g z6an6g z7cco8 z9wpxf zbrar4 zg3iey zgzxw1 zi9nt5 zljmtl zo2uld zq4dtw zt8dua ztfm1d zxe5ya zy3677 zza7h9';
+const BOOK = (() => { const set = new Set(BOOKH.split(' ')); return {has(k){ let h = 0x811c9dc5; for (let i = 0; i < k.length; i++) h = Math.imul(h ^ k.charCodeAt(i), 0x01000193); return set.has((h >>> 0).toString(36)); }}; })();
 const wp = cp => cp >= 9000 ? 100 : cp <= -9000 ? 0 : 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
 function see(fen, sq){
   const c = new Chess(fen), target = c.get(sq); if (!target) return 0;
@@ -3315,9 +3337,9 @@ async function analyse(G0, meta){
   $('rev-h').innerHTML = `<span class="side"><i class="chip w"></i>${esc(meta.white)}</span><span class="res">vs</span><span class="side"><i class="chip b"></i>${esc(meta.black)}</span>`;
   B.G = new Chess(); B.orient = meta.orient || 'w'; B.last = null; B.badge = null; B.set = meta.set || 'classic'; B.canMove = () => false;
   applyFrame(); drawArrows([]); renderBoard();
-  const progress = i => coach($('rev-coach'), `I am looking at move ${Math.ceil((i + 1) / 2)} of ${Math.ceil(moves.length / 2)}… ${COACHES.cur.lines.jokes[Math.floor(i / 12) % COACHES.cur.lines.jokes.length]}`, `<div class="prog"><i style="width:${Math.round(i / fens.length * 100)}%"></i></div>`);
+  const progress = i => coach($('rev-coach'), `Give me a second, I'm on move ${Math.ceil((i + 1) / 2)} of ${Math.ceil(moves.length / 2)}… ${COACHES.cur.lines.jokes[Math.floor(i / 12) % COACHES.cur.lines.jokes.length]}`, `<div class="prog"><i style="width:${Math.round(i / fens.length * 100)}%"></i></div>`);
   progress(0);
-  if (!(await ensureEngine())) { coach($('rev-coach'), 'Stockfish could not start in this browser, so I cannot review the game. Try reloading the page.'); return; }
+  if (!(await ensureEngine())) { coach($('rev-coach'), "Stockfish won't start in this browser, so I can't review the game yet. Try reloading the page."); return; }
   const depth = ENGINE.kind === 'sf17' ? 12 : 10;
   const ev = [];
   for (let i = 0; i < fens.length; i++) {
@@ -3422,7 +3444,7 @@ function renderReview(first){
   $('rev-eval').textContent = evalText(D.cpW[RV.idx]);
   $('rev-evbar').hidden = mode !== 'rev'; $('rev-evbar').style.transform = B.orient === 'b' ? 'scaleY(-1)' : ''; $('rev-bar').style.height = (100 - wp(D.cpW[RV.idx])).toFixed(1) + '%';
   // coach
-  if (!m) coach($('rev-coach'), `Accuracy: ${esc(D.meta.white)} ${D.accW.toFixed(1)}, ${esc(D.meta.black)} ${D.accB.toFixed(1)}. ${esc(pickOne(COACHES.cur.lines.tour[window.HL && HL.list(D).length ? 'start' : 'none']))} ${D.mine ? esc(COACHES.trendText()) : esc(pickOne(COACHES.cur.lines.questions))}`);
+  if (!m) coach($('rev-coach'), `${esc(D.meta.white)} played at ${D.accW.toFixed(1)}% accuracy, and ${esc(D.meta.black)} at ${D.accB.toFixed(1)}%. ${esc(pickOne(COACHES.cur.lines.tour[window.HL && HL.list(D).length ? 'start' : 'none']))} ${D.mine ? esc(COACHES.trendText()) : esc(pickOne(COACHES.cur.lines.questions))}`);
   else {
     const no = Math.ceil(RV.idx / 2), lbl = (m.color === 'w' ? `${no}.` : `${no}...`) + m.san;
     let txt = `<b>${lbl}</b> is <b style="color:var(--c-${m.cls})">${({brilliant:'brilliant', great:'a great move', best:'the best move', excellent:'excellent', good:'good', book:'a book move', inaccuracy:'an inaccuracy', mistake:'a mistake', miss:'a missed chance', blunder:'a blunder'})[m.cls] || CLS[m.cls].name.toLowerCase()}</b>. ${(L => L[D.moves.slice(0, RV.idx - 1).filter(x => x.cls === m.cls).length % L.length])(COACHES.cur.lines.review[m.cls])}`;
@@ -3441,14 +3463,14 @@ $('rev-arrow').addEventListener('change', () => renderReview(false));
 $('rev-moves').addEventListener('click', e => { const c = e.target.closest('[data-k]'); if (c) revGo(+c.dataset.k + 1); });
 $('rev-graph').addEventListener('click', e => { if (!RV.data) return; const r = e.currentTarget.getBoundingClientRect(); revGo(Math.round((e.clientX - r.left - 12) / (r.width - 24) * (RV.data.fens.length - 1))); });
 function reviewFromPlay(){
-  if (PS.G.history().length < 2) { coach($('rev-coach'), 'Play at least a couple of moves against Stockfish first. Then we have something to talk about.'); return; }
+  if (PS.G.history().length < 2) { coach($('rev-coach'), "Play at least a couple of moves against Stockfish first, so we've got something to talk about."); return; }
   analyse(PS.G, {white: PS.user === 'w' ? 'You' : `${oppName(PS)} ${PS.elo}`, black: PS.user === 'b' ? 'You' : `${oppName(PS)} ${PS.elo}`, orient:PS.user, set:'classic', u:PS.user});
 }
 $('rev-last').addEventListener('click', reviewFromPlay);
 $('rev-paste').addEventListener('click', () => { $('pgn-box').hidden = !$('pgn-box').hidden; if (!$('pgn-box').hidden) $('pgn').focus(); });
 $('pgn-go').addEventListener('click', () => {
   const g = new Chess(); const txt = $('pgn').value.trim();
-  if (!txt || !g.load_pgn(txt, {sloppy:true}) || g.history().length < 2) { coach($('rev-coach'), 'I could not read that PGN. Paste the moves in standard notation, for example: 1. e4 e5 2. Nf3 Nc6.'); return; }
+  if (!txt || !g.load_pgn(txt, {sloppy:true}) || g.history().length < 2) { coach($('rev-coach'), "I can't read that one. Paste the moves in standard notation, like this: 1. e4 e5 2. Nf3 Nc6."); return; }
   const h = g.header();
   $('pgn-box').hidden = true;
   analyse(g, {white: h.White || 'White', black: h.Black || 'Black', orient:'w', set:'classic'});
@@ -3486,7 +3508,7 @@ function loadOpening(i, keepMode){
   $('ask').textContent = 'Ask ' + PERSONA[CRS().who].name;
   $('op-next').textContent = CRS().next;
   ocoach(OP.om === 'practice'
-    ? `Let us practise ${isOpen ? 'the ' + o.name : 'this one'}. You play ${you}; I play the other side. ${o.insight}`
+    ? `Let's practise ${isOpen ? 'the ' + o.name : 'this one'}. You're ${you}, and I'll play the other side. ${o.insight}`
     : `${isOpen ? 'The ' : ''}${o.name}${o.sub ? (isOpen ? ', ' : ': ') + o.sub : ''}. Press ▶\uFE0E to walk through it. ${o.insight}`);
   opSet(0);
   if (OP.om === 'practice' && opG.turn() !== o.side) later(opAutoReply, 600);
@@ -3513,14 +3535,14 @@ function opSet(k){
 }
 /* opening notes are keyed by 0-based ply, lesson notes by move count */
 function opNote(k){ return CUR().notes[OP.course === 'open' ? k - 1 : k] || null; }
-function finishText(){ return OP.course === 'open' ? 'That is the main line.' : 'That is the whole idea.'; }
+function finishText(){ return pickOne(OP.course === 'open' ? PC().main : PC().idea); }
 function opNarrate(){
   const o = CUR(), k = OP.idx;
   if (k === 0) { ocoach(`${OP.course === 'open' ? 'The ' : ''}${o.name}. Press ▶\uFE0E to begin. ${o.insight}`); return; }
   const lbl = plyLabel(opStart(), k, opLine()[k - 1]);
   const note = opNote(k);
   if (k === opLine().length) { ocoach(`<b>${lbl}</b> ${note ? note + ' ' : ''}${finishText()} ${o.joke}`, `<span class="tag">Question</span>${esc(o.question)}`); markOpenDone(); return; }
-  ocoach(`<b>${lbl}</b> ${note || pickOne(OP.course === 'open' ? ['A natural developing move.', 'Book. Keep the plan in mind.', 'Theory, and for good reasons.'] : ['A natural reply.', 'Keep the goal in mind.', 'Follow the logic of the position.'])}`);
+  ocoach(`<b>${lbl}</b> ${note || pickOne(OP.course === 'open' ? ["That's a natural developing move.", "That's the book move. Keep the plan in mind.", "Everyone plays this, and for good reason."] : ["That's the natural reply.", "Keep the goal in mind.", "See how that fits the plan?"])}`);
 }
 function markOpenDone(){ const id = CUR().id, first = !OP.done[id]; if (first) { OP.done[id] = true; store.set('ch.open', OP.done); renderOpenIndex(); LX.emit('lesson:done', {id, course:OP.course}); } LX.emit('lesson:end', {id, course:OP.course, i:OP.i, om:OP.om, first}); }
 function opMove(from, to, cands){
@@ -3544,8 +3566,8 @@ function opAutoReply(){
   if (mode !== 'open' || OP.om !== 'practice' || OP.idx >= line.length || opG.turn() === CUR().side) return;
   opSet(OP.idx + 1);
   const note = opNote(OP.idx);
-  if (OP.idx >= line.length) { ocoach(`I play <b>${line[OP.idx - 1]}</b>. ${note ? note + ' ' : ''}${pickOne(PC().done)} ${pickOne(PC().jokes)}`, `<span class="tag">Question</span>${esc(CUR().question)}`, 'happy'); markOpenDone(); return; }
-  if (note) ocoach(`I play <b>${line[OP.idx - 1]}</b>. ${note} Your move.`);
+  if (OP.idx >= line.length) { ocoach(`I'll play <b>${line[OP.idx - 1]}</b>. ${note ? note + ' ' : ''}${pickOne(PC().done)} ${pickOne(PC().jokes)}`, `<span class="tag">Question</span>${esc(CUR().question)}`, 'happy'); markOpenDone(); return; }
+  if (note) ocoach(`I'll play <b>${line[OP.idx - 1]}</b>. ${note} Your move.`);
 }
 document.querySelectorAll('[data-om]').forEach(b => b.addEventListener('click', () => { OP.om = b.dataset.om; OP.hintSq = null; loadOpening(OP.i, true); }));
 document.querySelectorAll('[data-course]').forEach(b => b.addEventListener('click', () => {
@@ -3744,7 +3766,7 @@ function setMode(m){
   for (const k in LX.pages) { const el = $(LX.pages[k].el); if (el) el.hidden = k !== m; }
   $('home').hidden = m !== 'home'; $('rank').hidden = m !== 'rank'; $('about').hidden = m !== 'about'; $('stage').hidden = m === 'home' || m === 'rank' || m === 'vx' || m === 'about' || (!!pg && !pg.stage); $('vx').hidden = m !== 'vx'; $('set-panel').hidden = m !== 'set'; $('ana-panel').hidden = m !== 'ana'; $('ana-evbar').hidden = m !== 'ana';
   if (m !== 'ana') { AN.token++; } if (m !== 'rev') $('rev-evbar').hidden = true;
-  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m || (m === 'var' && b.dataset.mode === 'vx') || (b.dataset.mode === 'hub' && (m === 'play' || (m === 'online' && !!b.closest('.appbar'))))));
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m || (m === 'var' && b.dataset.mode === 'vx') || (m === 'basics' && b.dataset.mode === 'open') || (b.dataset.mode === 'hub' && (m === 'play' || (m === 'online' && !!b.closest('.appbar'))))));
   if (m === 'vx') { if (window.VXUI) { VXUI.enter(window.__vxSub); window.__vxSub = null; } } else if (window.VXUI) VXUI.leave();
   $('puz-panel').hidden = m !== 'puz'; $('puz-index').hidden = !(m === 'puz' && S.showAll);
   $('play-panel').hidden = !pm;
@@ -3765,7 +3787,7 @@ function setMode(m){
     if (RV.data) { B.set = RV.data.meta.set; B.orient = RV.data.meta.orient; B.canMove = () => false; renderReview(true); }
     else if (RV.busy) { B.G = new Chess(); B.last = null; B.badge = null; B.canMove = () => false; drawArrows([]); renderBoard(); }
     else { B.G = new Chess(); B.last = null; B.badge = null; B.set = 'classic'; B.canMove = () => false; drawArrows([]); renderBoard();
-      coach($('rev-coach'), `A free game review: I label every move from brilliant to blunder and measure each side's accuracy. ${PS.G.history().length >= 2 ? 'Review your last Stockfish game, or paste any PGN.' : 'Play a game against Stockfish first, or paste any PGN.'}`); }
+      coach($('rev-coach'), `Let's look at one of your games. I'll go through every move, from the brilliant ones to the blunders, and tell you how accurate you both were. ${PS.G.history().length >= 2 ? 'We can start with your last game, or you can paste one in.' : 'Play a game first, or paste one in.'}`); }
   } else if (m === 'open') { loadOpening(OP.i, true); renderHowTo(); }
   else if (m === 'set') enterSettings();
   else if (m === 'home') renderHome();
@@ -3936,6 +3958,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <script src="ft/extra.js" charset="utf-8"></script>
 <script src="ft/hub.js" charset="utf-8"></script>
 <script src="ft/rep.js" charset="utf-8"></script>
+<script src="ft/basics.js" charset="utf-8"></script>
+<script src="ft/info.js" charset="utf-8"></script>
 <script src="ft/app.js" charset="utf-8"></script>
 <script src="ft/achievements.js" charset="utf-8"></script>
 <script src="ft/accounts.js" charset="utf-8"></script>

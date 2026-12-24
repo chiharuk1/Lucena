@@ -36,7 +36,7 @@ function showBest(){
   B.last = {from:mv.from, to:mv.to}; B.badge = {sq:mv.to, cls:'best'};
   requestAnimationFrame(() => { if (!best || mode !== 'rev' || RV.data !== D) return; renderBoard(); drawArrows([{from:mv.from, to:mv.to, color:'#8FC24A'}]); });
   const who = D.u ? (m.color === D.u ? 'your' : 'their') : m.color === 'w' ? "White's" : "Black's", a = Math.round(m.before), b = Math.round(m.after);
-  coach($('rev-coach'), `The best move was <b>${esc(m.bestSan)}</b>. ${a > b ? `It keeps ${who} winning chances at ${a}%. After ${esc(m.san)} they are ${b}%.` : `It is a little more exact than ${esc(m.san)}.`}`, '', null, 'happy');
+  coach($('rev-coach'), `The best move was <b>${esc(m.bestSan)}</b>. ${a > b ? `That keeps ${who} winning chances at ${a}%. After ${esc(m.san)} they're down to ${b}%.` : `It's just a little more exact than ${esc(m.san)}.`}`, '', null, 'happy');
   draw();
 }
 function next(){

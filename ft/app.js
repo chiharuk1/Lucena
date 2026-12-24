@@ -188,14 +188,14 @@ document.addEventListener('click', e => {
 
 const label = m => { const b = [...MORE0, ...MORE1].find(([k]) => lit(k, m)); return b ? b[1] : LX.pages[m] && LX.pages[m].nav ? LX.pages[m].nav.label : ''; };
 function syncBar(m){
-  const inMore = !MAIN.some(([k]) => k === m) && m !== 'play' && m !== 'online', lbl = inMore ? label(m) : '';
+  const inMore = !MAIN.some(([k]) => k === m) && m !== 'play' && m !== 'online' && m !== 'basics', lbl = inMore ? label(m) : '';
   moreBtn.classList.toggle('on', inMore);
   moreBtn.setAttribute('aria-label', lbl ? `More, current page: ${lbl}` : 'More');
   if (sheet.open) sheet.querySelectorAll('.as-it').forEach(b => b.setAttribute('aria-pressed', lit(b.dataset.mode, m)));
 }
 
 /* top tabs for registered pages that declare nav, before Settings, in registration order */
-const NAVORD = ["home", "hub", "online", "tour", "puz", "open", "rep", "vx", "ana", "rev", "rank", "news", "skins", "games", "ach", "acct", "set"];
+const NAVORD = ["home", "hub", "online", "tour", "puz", "open", "rep", "vx", "ana", "rev", "rank", "news", "skins", "games", "ach", "acct", "info", "set"];
 function syncTabs(){
   const tabs = document.querySelector('nav.tabs'); if (!tabs) return;
   const before = tabs.querySelector('[data-mode="set"]');

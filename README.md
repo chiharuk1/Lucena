@@ -24,6 +24,6 @@ Online play and accounts need the [claude.ai version](https://claude.ai/artifact
 ## Credits
 
 - Stockfish 17.1, under the GNU GPL version 3. See [`sf/`](sf/README.md) for the licence and the source code.
-- [chess.js](https://github.com/jhlywa/chess.js), loaded from cdnjs.
+- [chess.js](https://github.com/jhlywa/chess.js), served from this repository.
 - The coaches' voices were made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). See [`voice/`](voice/README.md).
-- Photo credits for the bots are on the site, in the opponent picker.
+- Every other source and credit, the photo credits included, is on the Info page of the site.
