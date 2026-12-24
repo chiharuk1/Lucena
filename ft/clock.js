@@ -23,11 +23,14 @@ class Clock {
     if (this.side) { if (this.ms[side] <= 0) { this._flag(side); return false; } this.ms[side] += this.inc; }
     this.side = side === 'w' ? 'b' : 'w'; this._go(); return true;
   }
-  pause(){ if (!this._run) return; this._settle(); this._run = false; this._disarm(); this._tick(); }
-  resume(){ if (this._run || this.done || !this.side) return; this._go(); }
+  /* hold(): both clocks stand still (an anime scene) and starts or pauses are only remembered; release() carries on */
+  hold(){ if (this.held) return; this._want = this._run; this.pause(); this.held = true; }
+  release(){ if (!this.held) return; this.held = false; if (this._want) this.resume(); this._want = false; }
+  pause(){ if (this.held) this._want = false; if (!this._run) return; this._settle(); this._run = false; this._disarm(); this._tick(); }
+  resume(){ if (this._run || this.done || !this.side) return; if (this.held) { this._want = true; return; } this._go(); }
   stop(){ this.pause(); this.done = true; }
   set(side, ms){ this._settle(); this.ms[side] = Math.max(0, ms); if (this._run) this._go(); else this._tick(); }
-  state(){ return {base:this.base, inc:this.inc, w:Math.round(this.remaining('w')), b:Math.round(this.remaining('b')), side:this.side, running:this._run, flagged:this.flagged, done:this.done, at:Date.now()}; }
+  state(){ return {base:this.base, inc:this.inc, w:Math.round(this.remaining('w')), b:Math.round(this.remaining('b')), side:this.side, running:this._run || !!(this.held && this._want), flagged:this.flagged, done:this.done, at:Date.now()}; }
   /* restores a state() paused; with live=true a clock that was running keeps running, minus the wall time since `at` */
   load(s, live){
     this._disarm(); this._run = false;
@@ -39,6 +42,7 @@ class Clock {
   }
   _settle(){ if (this._run) { const t = now(); this.ms[this.side] -= t - this._t0; this._t0 = t; } }
   _go(){
+    if (this.held) { this._want = true; this._tick(); return; }
     this._disarm(); this._t0 = now(); this._run = true;
     const loop = () => { this._raf = 0; if (!this._run) return; if (this.remaining(this.side) <= 0) return this._flag(this.side); this._tick(); this._raf = requestAnimationFrame(loop); };
     this._raf = requestAnimationFrame(loop);

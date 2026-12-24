@@ -136,5 +136,5 @@ function make(cv){
   cv.addEventListener('webglcontextlost', () => { me.lost = true; });
   return me;
 }
-window.ROOK3D = {make};
+window.ROOK3D = {make, shapes:SH};   // shapes: the outlines, for anime mode (ft/anime.js)
 })();

@@ -339,6 +339,10 @@ function fromOpp(o){
 }
 function applyRemote(u, rep, c){
   if (g.G.turn() !== c) return false;
+  /* with a clock their move is yours to answer now, so a scene still playing ends; without one it gets its own scene */
+  const an = window.ANIME && mode === 'online' && animeOn(g), tale = an && !g.tc ? peek(g.G, u.slice(0, 2), u.slice(2, 4), u[4]) : null;
+  if (window.ANIME && ANIME.busy() && g.tc) ANIME.stop();
+  if (tale) ANIME.after({G:g.G, m:tale, tc:g.tc});
   const m = g.G.move({from:u.slice(0, 2), to:u.slice(2, 4), promotion:u[4]});
   if (!m) return false;
   g.moves.push(u); g.flagAt = null;
@@ -495,10 +499,12 @@ function flipSoon(){
 
 /* ---------- moves on the board ---------- */
 function canMoveNow(){
-  if (mode !== 'online') return false;
+  if (mode !== 'online' || (window.ANIME && ANIME.busy())) return false;
   if (L) return !L.result && !(L.clk && L.clk.done);
   return isPlayer() && !isVx(g) && g.confirmed && seatedBoth() && !g.result && g.G.turn() === g.role && !(g.clk && g.clk.done);
 }
+const animeOn = x => !!(window.ANIME && x && x.kind !== 'vx' && ANIME.want(x.tc));
+const peek = (G, from, to, promo) => G.moves({verbose:true}).find(q => q.from === from && q.to === to && (!q.promotion || q.promotion === (promo || 'q')));
 async function onBoardMove(from, to, cands){
   if (!canMoveNow()) return;
   const x = active(), c = x.G.turn();
@@ -508,8 +514,16 @@ async function onBoardMove(from, to, cands){
     if (!promo || active() !== x || !canMoveNow() || x.G.turn() !== c) { renderBoard(); return; }
   }
   if (x.clk && x.clk.side === c && x.clk.remaining(c) <= 0) { x.clk.press(c); renderBoard(); return; }
+  /* anime mode: on one device or against a bot the scene plays first and both clocks wait; against a person the move is sent at once */
+  const tale = animeOn(x) && peek(x.G, from, to, promo), solo = x === L || !!(g && g.bot);
+  if (tale && solo) {
+    const ply = x.moves.length; await ANIME.before({G:x.G, m:tale, tc:x.tc, clk:x.clk});
+    if (active() !== x || !canMoveNow() || x.moves.length !== ply) { if (mode === 'online') renderBoard(); return; }
+  }
+  if (tale && !solo) ANIME.after({G:x.G, m:tale, tc:x.tc});   // it reads the position before the move, then plays over the board
   const m = x.G.move({from, to, promotion:promo});
   if (!m) { renderBoard(); return; }
+
   x.moves.push(m.from + m.to + (m.promotion || ''));
   B.last = {from:m.from, to:m.to};
   clockOut(x, c);
@@ -790,7 +804,11 @@ function botSoon(){
       me.bt = setTimeout(() => { me.botBusy = false; if (g === me && me.btok === tok && !me.result) { sysLog(`${me.bot.name} resigned.`); finish({r:winFor(me.role), why:'resign'}); } }, wait + rnd(1500, 4000) * TUNE.speed);
       return;
     }
-    me.bt = setTimeout(() => { me.botBusy = false; if (g === me && me.btok === tok && !me.result) botMove(r.uci); }, wait);
+    me.bt = setTimeout(async () => {
+      const ok = () => g === me && me.btok === tok && !me.result;
+      if (ok() && mode === 'online' && animeOn(me)) await ANIME.before({G:me.G, m:peek(me.G, r.uci.slice(0, 2), r.uci.slice(2, 4), r.uci[4]), tc:me.tc, clk:me.clk});
+      if (me.btok === tok) me.botBusy = false; if (ok()) botMove(r.uci);
+    }, wait);
   }).catch(e => { me.botBusy = false; console.error('[online bot]', e); });
 }
 function botMove(u){

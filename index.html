@@ -1106,6 +1106,9 @@ addEventListener("load",function(){setTimeout(function(){if(!w.on)end()},1000)})
         <label class="tog"><input type="checkbox" id="opt-dots"> Show legal moves when a piece is picked up</label>
         <label class="tog"><input type="checkbox" id="opt-wiggle" aria-describedby="wig-rm"> Piece wiggle: pieces sway as you drag them and wobble as they move</label>
         <p class="lbl2" id="wig-rm" style="margin:0" hidden>Your device is set to reduce motion, so pieces stay still even with this on.</p>
+        <label class="tog"><input type="checkbox" id="opt-anime" aria-describedby="anime-note"> Anime mode: every move becomes a fight scene</label>
+        <p class="lbl2" id="anime-note" style="margin:0">For games with 5 minutes or more on the clock, or no clock. Scenes last 3 to 7 seconds and the clocks stop while they play. A click or any key skips one. Online against a person the clock can't stop, so only your own moves get a scene there.</p>
+        <div><button class="btn" id="anime-demo" type="button">Watch a scene</button></div>
         <label class="tog"><input type="checkbox" id="opt-premove"> Premoves: queue your next move while Stockfish is thinking</label>
         <p class="lbl2" style="margin:0">Arrows, like on Chess.com and Lichess: right-click and drag to draw an arrow, right-click a square to circle it. Hold Shift for red, Alt or Ctrl for blue, both for yellow. Left-click the board to clear them.</p>
       </div>
@@ -2269,7 +2272,7 @@ function renderPlayer(){
 }
 
 /* ================= settings ================= */
-const SET = {board:'std', pieces:'classic', coords:true, dots:true, premove:true, wiggle:false};
+const SET = {board:'std', pieces:'classic', coords:true, dots:true, premove:true, wiggle:false, anime:false};
 /* [key, name, light, dark]; 'std' = Meadow, the default board everywhere */
 const BOARDS = [['std', 'Cinema', '#BFA07D', '#684028'], ['meadow', 'Meadow', '#F3F6DE', '#8CC665'], ['f1', 'F1 circuit', '#B4B9BE', '#5C646D'],
   ['slate', 'Slate', '#A2ACB5', '#566779'], ['green', 'Tournament', '#EEEED2', '#769656'], ['walnut', 'Walnut', '#F0D9B5', '#B58863'], ['cherry', 'Cherry wood', '#EBCB9F', '#9B4E2C'],
@@ -2320,7 +2323,7 @@ function renderSettings(){
   $('opt-board').innerHTML = BOARDS.filter(b => !b[6]).map(([k, name, l, d, l2, d2]) => `<button type="button" class="opt" data-board="${k}" aria-pressed="${SET.board === k}"><span class="sw sw-${k}">${swatch(l, d, l2, d2)}</span>${name}${k === 'std' ? '<span class="lbl2" style="font-size:13px">Default</span>' : ''}</button>`).join('');
   $('opt-pieces').innerHTML = PSETS.filter(p => !p[2]).map(([k, name]) => `<button type="button" class="opt" data-pieces="${k}" aria-pressed="${SET.pieces === k}"><span class="pcs">${svgFor(k, 'w', 'n') + svgFor(k, 'b', 'n')}</span>${name}${k === 'classic' ? '<span class="lbl2" style="font-size:14px">Default</span>' : ''}</button>`).join('');
   $('opt-coords').checked = SET.coords; $('opt-dots').checked = SET.dots; $('opt-premove').checked = SET.premove;
-  $('opt-wiggle').checked = !!SET.wiggle; $('wig-rm').hidden = !(SET.wiggle && motionOff());
+  $('opt-wiggle').checked = !!SET.wiggle; $('opt-anime').checked = !!SET.anime; $('wig-rm').hidden = !(SET.wiggle && motionOff());
 }
 const DEMO = 'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 6 5';
 function enterSettings(){
@@ -3127,6 +3130,8 @@ function checkOver(){
   }
   return true;
 }
+/* the move as anime mode wants it: with its colour, capture and SAN, before it is played */
+const animeMove = (G, from, to, promo) => G.moves({verbose:true}).find(x => x.from === from && x.to === to && (!x.promotion || x.promotion === (promo || 'q')));
 async function engineTurn(){
   if (checkOver() || PL.G.turn() === PL.user) { renderPlay(); return; }
   PL.thinking = true; const tok = ++PL.token, me = PL;
@@ -3140,6 +3145,10 @@ async function engineTurn(){
   else uci = curBot()?.style && window.botMove ? await botMove(PL.G.fen(), elo, curBot().style) : await engineMove(PL.G.fen(), elo);
   await new Promise(r => setTimeout(r, Math.max(0, (PL.movePad ?? (curBot() ? 900 : 450)) - (performance.now() - t0))));
   if (me !== PL || tok !== PL.token || !isPlayMode()) { me.thinking = false; return; }
+  if (window.ANIME && ANIME.want(PL.tc)) {
+    await ANIME.before({G:PL.G, m:animeMove(PL.G, uci.slice(0, 2), uci.slice(2, 4), uci[4]), tc:PL.tc, clk:PL.clk});
+    if (me !== PL || tok !== PL.token || !isPlayMode()) { me.thinking = false; return; }
+  }
   const m = PL.G.move({from:uci.slice(0, 2), to:uci.slice(2, 4), promotion:uci[4]});
   PL.thinking = false;
   if (m) B.last = PL.last = {from:m.from, to:m.to};
@@ -3201,6 +3210,12 @@ async function playMove(from, to, cands){
   if (!B.canMove()) return;
   let promo;
   if (cands.some(m => m.promotion)) { promo = cands.length === 1 ? cands[0].promotion : await choosePromotion(PL.user, to); if (!promo) { renderPlay(); return; } }
+  if (window.ANIME && ANIME.want(PL.tc)) {
+    const me = PL, tok = PL.token, ply = PL.G.history().length;
+    if (ANIME.busy()) return;
+    await ANIME.before({G:PL.G, m:animeMove(PL.G, from, to, promo), tc:PL.tc, clk:PL.clk});
+    if (me !== PL || tok !== PL.token || PL.over || PL.G.history().length !== ply || !isPlayMode()) return;
+  }
   const m = PL.G.move({from, to, promotion:promo});
   if (!m) { renderPlay(); return; }
   LX.emit('play:move', {m, by:'user'});
@@ -3223,7 +3238,7 @@ function newGame(){
 function enterPlay(){
   clearTimers(); boardJump();
   B.G = PL.G; B.orient = PL.orient; B.last = PL.last; B.sel = null; B.hint = null; B.set = 'f1'; B.badge = null;
-  B.canMove = () => isPlayMode() && PLAYVIEW.k == null && !PL.thinking && !PL.over && PL.G.turn() === PL.user;
+  B.canMove = () => isPlayMode() && PLAYVIEW.k == null && !PL.thinking && !PL.over && PL.G.turn() === PL.user && !(window.ANIME && ANIME.busy());
   B.onMove = playMove;
   $('play-eyebrow').textContent = PL.variant ? `Chess960 vs Stockfish · position ${PL.G.n}` : effSet() === 'f1' ? `The F1 grid vs ${oppName()}` : `You vs ${oppName()}`;
   $('varinfo').hidden = !PL.variant;
@@ -3794,7 +3809,9 @@ $('opt-pieces').addEventListener('click', e => { const b = e.target.closest('[da
 $('opt-coords').addEventListener('change', e => { SET.coords = e.target.checked; setChanged(); });
 $('opt-dots').addEventListener('change', e => { SET.dots = e.target.checked; setChanged(); });
 $('opt-wiggle').addEventListener('change', e => { SET.wiggle = e.target.checked; setChanged(); });
-$('opt-reset').addEventListener('click', () => { Object.assign(SET, {board:'std', pieces:'classic', coords:true, dots:true, premove:true, wiggle:false}); setChanged(); });
+$('opt-anime').addEventListener('change', e => { SET.anime = e.target.checked; setChanged(); });
+$('anime-demo').addEventListener('click', () => { if (window.ANIME) ANIME.demo(); });
+$('opt-reset').addEventListener('click', () => { Object.assign(SET, {board:'std', pieces:'classic', coords:true, dots:true, premove:true, wiggle:false, anime:false}); setChanged(); });
 function pick960(){ const v = $('v-num').value.trim(), n = parseInt(v, 10); return v !== '' && n >= 0 && n <= 959 ? n : Math.floor(Math.random() * 960); }
 
 
@@ -3906,6 +3923,9 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <script src="ft/wiggle.js" charset="utf-8"></script>
 <script src="ft/rook3d.js" charset="utf-8"></script>
 <script src="ft/rook.js" charset="utf-8"></script>
+<script src="ft/anime3d.js" charset="utf-8"></script>
+<script src="ft/animefx.js" charset="utf-8"></script>
+<script src="ft/anime.js" charset="utf-8"></script>
 <script src="ft/voice.js" charset="utf-8"></script>
 <script src="ft/highlights.js" charset="utf-8"></script>
 <script src="ft/clock.js" charset="utf-8"></script>

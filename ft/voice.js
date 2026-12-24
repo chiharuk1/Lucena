@@ -59,7 +59,7 @@ function say(id, text, cb = {}){
       const ix = await index(id); if (J.over) return; if (!ix) return no();
       const P = parts(ix, text); if (!P.length) return no();
       const S = await Promise.all(P.map(p => sheet(a.c, id, p.g))); if (J.over) return;
-      while (window.ROOOK && ROOOK.busy && ROOOK.busy()) { await sleep(120); if (J.over) return; }        // the 3D moment has the stage
+      while ((window.ROOOK && ROOOK.busy && ROOOK.busy()) || (window.ANIME && ANIME.busy())) { await sleep(120); if (J.over) return; }        // the 3D moment has the stage
       for (let k = 0; a.c.state !== 'running' && k < 6; k++) { await sleep(50); if (J.over) return; }
       if (a.c.state !== 'running' || !sound() || S.some(b => !b)) return no();
       J.bus = a.c.createGain(); J.bus.gain.value = 1.5; J.bus.connect(a.out);
