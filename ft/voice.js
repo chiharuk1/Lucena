@@ -1,6 +1,6 @@
 /* ================= The coaches' voices =================
-   Every line a coach can say was recorded once with Kokoro-82M (an open voice model, Apache 2.0), one voice per coach, and is
-   kept in voice/<coach>/p-<pack>.mp3 with its times and place in voice/<coach>.json (tools/pack-voice.py):
+   Every line a coach or a bot can say was recorded once with an open voice model (see the Info page), one voice each, and is
+   kept in voice/<coach>/p-<pack>.mp3 with its times and place in voice/<coach>.json (tools/import-voices.py):
      {"<group>": [{t:text, a:start, b:end, w:[start of each word]}], "moves": {"to:knight":[a, b], "f3":[a, b], ...}}
    When a coach's speech bubble changes ('coach:say'), the recorded lines in it are spoken, and "The best move was Nf3." is put
    together from the move pieces. Words that were never recorded stay on screen only. Nothing plays with sound off or with
@@ -19,7 +19,7 @@ const index = id => IX[id] || (IX[id] = fetch(`voice/${id}.json`).then(r => { if
   const L = []; for (const g in j) if (Array.isArray(j[g])) j[g].forEach(x => L.push({g, t:x.t, a:x.a, b:x.b, w:x.w || []}));
   L.sort((p, q) => q.t.length - p.t.length); return {L, M:j.moves || {}, P:j.pack || {}};
 }).catch(() => { delete IX[id]; return null; }));
-/* the groups lie end to end in a few files (tools/pack-voice.py); a file is fetched once and each group cut out of it */
+/* the groups lie end to end in a few files (tools/import-voices.py); a file is fetched once and each group cut out of it */
 const FILES = new Map();
 function file(k){
   let p = FILES.get(k); if (p) return p;

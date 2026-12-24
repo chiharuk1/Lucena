@@ -25,5 +25,5 @@ Online play and accounts need the [claude.ai version](https://claude.ai/artifact
 
 - Stockfish 17.1, under the GNU GPL version 3. See [`sf/`](sf/README.md) for the licence and the source code.
 - [chess.js](https://github.com/jhlywa/chess.js), served from this repository.
-- The coaches' voices were made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). See [`voice/`](voice/README.md).
+- The coaches' and bots' voices were made with [Chatterbox Turbo](https://huggingface.co/ResembleAI/chatterbox-turbo) by Resemble AI (MIT) and [Parler-TTS Mini](https://huggingface.co/parler-tts/parler-tts-mini-v1.1) (Apache 2.0), the announcer with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). No real person's voice was copied. See [`voice/`](voice/README.md).
 - Every other source and credit, the photo credits included, is on the Info page of the site.

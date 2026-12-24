@@ -7,7 +7,7 @@
 const END = window.XMAS_END || 0; if (!(Date.now() < END)) return;
 const root = document.documentElement, RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)'); } catch(e){ return {matches:false}; } })(), calm = () => RM.matches;
 const clamp = v => Math.max(0, Math.min(1, v)), rnd = (a, b) => a + Math.random() * (b - a), mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-const N = 16, IM = {}; let X = null;
+const N = 31, IM = {}; let X = null;
 const still = k => ({m:'x-' + k, still:`film/x-${k}.jpg`});
 /* gap: a word may part around a piece, or (all its letters before the gap) end at the left of one */
 const scenes = [
@@ -17,7 +17,7 @@ const scenes = [
   {word:'Duel', by:.50, ...still('duel'), gap:[1, .465, .59], fx:.56},
   {word:'Learn', by:.50, ...still('learn'), gap:[5, .845, 1], fx:.66}
 ];
-/* the 16 masks of the opening share one picture, six in a row */
+/* the 31 masks of the opening share one picture, six in a row */
 const cut = []; function mask(n, k, img){ if (n !== 'x-hero') return img(`film/m-${n}.webp`); const a = img('film/m-x-hero.webp'); return cut[k] || (cut[k] = {src:a, at:[k % 6 * 480, (k / 6 | 0) * 270, 480, 270], naturalWidth:480, naturalHeight:270, get ok(){ return a.ok; }}); }
 
 /* ---------- cut-outs: presents, baubles, a hat, a cane, a star and the sleigh, all on one picture ---------- */
