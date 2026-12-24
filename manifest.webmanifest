@@ -1,0 +1,23 @@
+{
+  "name": "Lucena Chess",
+  "short_name": "Lucena",
+  "description": "Play Stockfish, solve puzzles from the games of the world's best, try over 100 chess variants, and learn from three philosophers.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070606",
+  "theme_color": "#0B0A0A",
+  "lang": "en",
+  "categories": ["games", "education", "entertainment"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Play Stockfish", "short_name": "Play", "url": "./#play", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Puzzles", "short_name": "Puzzles", "url": "./#puz", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}

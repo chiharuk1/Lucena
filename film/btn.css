@@ -1,0 +1,107 @@
+/* ---------- buttons: square-cut and plain (loaded last, after film/cine.css) ----------
+   One solid button per panel: ivory on dark, ink on light. Every other button is a thin rule around
+   its label, and choices are plain words with a rule under the one that is on.
+   No gradients, glows, frosted glass, pills or bouncing; a press moves the button down by a pixel. */
+:root{--rb:2px;--k-line:#BDB2A5;--k-hi:#6A5F56;--k-on:#1B1613;--k-on-tx:#FBF7F1;--k-on-hi:#3A302A;--k-sel:#1B1613;--k-press:rgba(27,22,19,.06)}
+:root[data-theme="dark"]{--k-line:#3D352E;--k-hi:#8E8378;--k-on:#ECE3D5;--k-on-tx:#120E0B;--k-on-hi:#FFFFFF;--k-sel:#ECE3D5;--k-press:rgba(236,227,213,.08)}
+@media (prefers-color-scheme:dark){:root[data-theme="auto"]{--k-line:#3D352E;--k-hi:#8E8378;--k-on:#ECE3D5;--k-on-tx:#120E0B;--k-on-hi:#FFFFFF;--k-sel:#ECE3D5;--k-press:rgba(236,227,213,.08)}}
+
+/* the plain button */
+.btn{--bf:transparent;--bb:var(--k-line);--bl:transparent;--bt:var(--ink);border-radius:var(--rb);box-shadow:none;margin-bottom:0;letter-spacing:.005em;transition:background-color .12s,border-color .12s,color .12s}
+.btn:hover:not(:disabled){--bf:transparent;--bb:var(--k-hi)}
+.btn:active:not(:disabled){--bf:var(--k-press);transform:translateY(1px);box-shadow:none}
+/* the one solid button */
+.btn.primary,.btn.blue,.btn.gold{--bf:var(--k-on);--bb:var(--k-on);--bt:var(--k-on-tx);font-weight:600}
+.btn.primary:hover:not(:disabled),.btn.blue:hover:not(:disabled),.btn.gold:hover:not(:disabled){--bf:var(--k-on-hi);--bb:var(--k-on-hi)}
+.btn.primary:active:not(:disabled){--bf:var(--k-on);--bb:var(--k-on)}
+.btn.danger,.btn.warn{--bt:#fff}
+.btn.danger:hover:not(:disabled),.btn.warn:hover:not(:disabled){--bf:#B9432F;--bb:#B9432F}
+.btn.danger:active:not(:disabled),.btn.warn:active:not(:disabled){--bf:var(--red-btn);--bb:var(--red-btn)}
+.btn:disabled,.btn.primary:disabled{--bf:transparent;--bb:var(--k-line);--bt:var(--faint);transform:none;box-shadow:none}
+.btn.icon{padding-inline:10px}
+
+/* actions are boxes, choices are words: a group of choices is a line of text on one rule, and the one that is on is lit and
+   underlined. Nothing changes width when the choice changes */
+.seg,.chips{gap:0;row-gap:4px}
+.seg button,.seg.course button,.chips button,.tcb,.ol-tcb,.ol-qtc button,.ol-vlist button,.hub-tcs button{border:0;border-radius:0;background:none;color:var(--muted);font-weight:500;box-shadow:inset 0 -1px 0 var(--k-line);transition:color .12s,box-shadow .12s}
+.seg button:hover:not([aria-pressed="true"]),.chips button:hover:not([aria-pressed="true"]),.tcb:hover:not([aria-pressed="true"]),.ol-tcb:hover:not([aria-pressed="true"]),
+.ol-qtc button:hover:not([aria-pressed="true"]),.ol-vlist button:hover:not([aria-pressed="true"]),.hub-tcs button:hover:not([aria-pressed="true"]){background:none;color:var(--ink);box-shadow:inset 0 -1px 0 var(--k-hi)}
+.seg button[aria-pressed="true"],.chips button[aria-pressed="true"],.tcb[aria-pressed="true"],.ol-tcb[aria-pressed="true"],
+.ol-qtc button[aria-pressed="true"],.ol-vlist button[aria-pressed="true"],.hub-tcs button[aria-pressed="true"]{background:none;color:var(--k-sel);box-shadow:inset 0 -2px 0 var(--k-sel)}
+.seg button:active,.chips button:active,.tcb:active,.ol-tcb:active,.ol-qtc button:active,.ol-vlist button:active,.hub-tcs button:active{transform:none;color:var(--ink)}
+.tc-grid,.ol-tc-grid,.ol-qtc,.hub-tcs{gap:4px 0}
+#play-panel .tc-grid{gap:4px 0}
+.tc-grid>span,.ol-tc-grid>span{padding-right:12px}
+
+/* three words on one row of a phone */
+@media (max-width:480px){.seg button{padding-inline:12px}}
+
+/* a single switch, a board or a set that is on: a two-pixel frame in the text colour */
+.btn[aria-pressed="true"],.opt[aria-pressed="true"],.oppcard[aria-pressed="true"],.vxpki[aria-pressed="true"],.appsheet .as-it[aria-pressed="true"],.pb-clk.on{
+  --bf:transparent;--bb:var(--k-sel);--bt:var(--k-sel);background:transparent;border-color:var(--k-sel);color:var(--k-sel);box-shadow:inset 0 0 0 1px var(--k-sel)}
+.btn[aria-pressed="true"]:hover:not(:disabled){--bf:transparent;--bb:var(--k-sel)}
+.snd-p.on{border-color:var(--k-sel);background:transparent;box-shadow:inset 0 0 0 1px var(--k-sel)}
+.snd-p.on .snd-pick b,.snd-p.on .snd-pick svg{color:var(--k-sel)}
+.ol-vpick,.pb-clk,.dl-chip,.d2t-v,.promo button,.vxcbtn,.edp{border-radius:var(--rb)}
+
+/* small actions that repeat down a list are words with their icon */
+.d2-wp button,.snd-try{border:0;background:none;color:var(--muted);box-shadow:none}
+.d2-wp button:hover,.snd-try:hover,.snd-try.on{border:0;background:none;color:var(--ink)}
+.d2r.cur .d2-wp button{color:var(--ink)}
+.d2-wp button:active,.snd-try:active{transform:translateY(1px)}
+
+/* cards that act as buttons keep their layout; only the corners and the hover change */
+.opt,.oppcard,.vxcard,.vxpki,.snd-p,.snd-pick,.rkrow,.tile,.ocard,.acard,.htcard,.appsheet .as-it,.ac-hme,.achh-all,.ac-close{border-radius:var(--rb)}
+.opt:hover:not([aria-pressed="true"]),.oppcard:hover:not([aria-pressed="true"]),.vxcard:hover{border-color:var(--k-hi)}
+.opt:active,.oppcard:active,.vxcard:active,.tile:active,.rkrow:active{transform:translateY(1px);border-bottom-width:1px}
+input[type=text],input[type=search],input[type=email],input[type=password],input[type=number],input:not([type]),select,textarea,.rx-f input{border-radius:var(--rb)}
+
+/* links that act as buttons are underlined */
+.linkbtn{border-radius:var(--rb);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}
+.linkbtn:hover{text-decoration-color:currentColor}
+
+/* Home footer: a line of text links instead of a row of boxes */
+.hfoot{column-gap:24px}
+.hfoot button{min-height:44px;padding:6px 0;border:0;border-radius:0;background:none;color:var(--muted);box-shadow:none;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:transparent;transition:color .12s,text-decoration-color .12s}
+.hfoot button:hover{background:none;color:var(--ink);text-decoration-color:currentColor}
+
+/* header: Log in is a word, Create account is a framed button */
+header.top .ac-hb:not(.primary){--bf:transparent;--bb:transparent;padding-inline:10px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:transparent}
+header.top .ac-hb:not(.primary):hover:not(:disabled){--bf:transparent;--bb:transparent;text-decoration-color:currentColor}
+:root[data-theme] header.top .ac-hb.primary{--bf:transparent;--bb:var(--k-sel);--bt:var(--k-sel);background:transparent;border-color:var(--k-sel);color:var(--k-sel)}
+:root[data-theme] header.top .ac-hb.primary:hover:not(:disabled){--bf:var(--k-on);--bb:var(--k-on);--bt:var(--k-on-tx);background:var(--k-on);border-color:var(--k-on);color:var(--k-on-tx)}
+:root[data-theme].on-film header.top .ac-hb.primary{--bb:#F6F0E7;--bt:#F6F0E7;border-color:#F6F0E7;color:#F6F0E7}
+:root[data-theme].on-film header.top .ac-hb.primary:hover:not(:disabled){--bf:#F6F0E7;--bt:#120E0B;background:#F6F0E7;color:#120E0B}
+:root[data-theme].on-film header.top .ac-hb:not(.primary){--bt:#F6F0E7;color:#F6F0E7}
+
+/* Home film: square corners, no drop shadow, no frosted glass */
+.film .btn.pb{border-radius:var(--rb)!important;box-shadow:none!important}
+.film .btn:not(.pb){border-radius:var(--rb)!important;background:rgba(9,7,5,.8)!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px rgba(239,227,208,.45)!important}
+.film .btn:not(.pb):hover{background:rgba(9,7,5,.9)!important;box-shadow:inset 0 0 0 1px #EFE3D0!important}
+.film .btn.pb:active,.film .btn:not(.pb):active{scale:none;translate:0 1px}
+
+/* Play hub: a ruled list and one solid Start button */
+.hub-l{gap:0}
+.hb,.hub-more button{border-radius:0;background:none;box-shadow:inset 0 -1px 0 var(--k-line)}
+@media (hover:hover){.hb:hover,.hub-more button:hover{background:none;box-shadow:inset 0 -1px 0 var(--ink)}}
+.hub-tcs button{background:none}
+.hub-go{margin-top:16px;border-radius:var(--rb);background:var(--k-on);color:var(--k-on-tx);box-shadow:none;letter-spacing:0}
+.hub-go::after{content:none}
+@media (hover:hover){.hub-go:hover{background:var(--k-on-hi)}}
+.hub-n{margin-top:10px}
+.hb:active,.hub-more button:active{transform:none}.hub-go:active{transform:translateY(1px)}
+
+/* the arrows that step through a game: always side by side on one row, the same on every screen. Whatever else belongs to
+   them (a checkbox, Flip, the position in words) goes on the row below */
+.stp{width:22px;height:22px;display:block;fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#rev-nav:not([hidden]),#rp-nav:not([hidden]),#play-nav:not([hidden]),#ana-play .navbar{display:grid;align-items:center;gap:8px}
+#rev-nav:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr)) minmax(4.2em,auto) repeat(2,minmax(0,1fr))}
+#rp-nav:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr)) minmax(5.4em,1.3fr) repeat(2,minmax(0,1fr))}
+#play-nav:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))}
+#ana-play .navbar{grid-template-columns:repeat(4,minmax(0,1fr)) auto}#ana-play .navbar .sp{display:none}
+#rev-nav .btn,#rp-nav .btn,#play-nav .btn,#ana-play .navbar .btn,.op-nv .btn{min-width:0;min-height:46px;padding-inline:0}
+#ana-play .navbar #ana-flip,#rp-nav .rp-r .btn{padding-inline:16px}
+#rev-nav .evalv{min-width:0}
+#rev-nav label{grid-column:1/-1;margin:2px 0 0;min-height:32px}
+#rp-nav .rp-r{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;width:auto}
+#play-nav .pview,#play-nav #play-live{grid-column:1/-1}#play-nav .pview:empty{display:none}
