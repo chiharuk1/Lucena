@@ -1,6 +1,6 @@
 /* ================= The coaches' voices =================
    Every line a coach can say was recorded once with Kokoro-82M (an open voice model, Apache 2.0), one voice per coach, and is
-   kept in voice/<coach>/<group>.mp3 with its times in voice/<coach>.json:
+   kept in voice/<coach>/p-<pack>.mp3 with its times and place in voice/<coach>.json (tools/pack-voice.py):
      {"<group>": [{t:text, a:start, b:end, w:[start of each word]}], "moves": {"to:knight":[a, b], "f3":[a, b], ...}}
    When a coach's speech bubble changes ('coach:say'), the recorded lines in it are spoken, and "The best move was Nf3." is put
    together from the move pieces. Words that were never recorded stay on screen only. Nothing plays with sound off or with
@@ -17,12 +17,20 @@ const sound = () => !!window.SND && SND.pack() !== 'off' && SND.vol() > 0;
 const IX = {}, BUF = new Map();
 const index = id => IX[id] || (IX[id] = fetch(`voice/${id}.json`).then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => {
   const L = []; for (const g in j) if (Array.isArray(j[g])) j[g].forEach(x => L.push({g, t:x.t, a:x.a, b:x.b, w:x.w || []}));
-  L.sort((p, q) => q.t.length - p.t.length); return {L, M:j.moves || {}};
+  L.sort((p, q) => q.t.length - p.t.length); return {L, M:j.moves || {}, P:j.pack || {}};
 }).catch(() => { delete IX[id]; return null; }));
+/* the groups lie end to end in a few files (tools/pack-voice.py); a file is fetched once and each group cut out of it */
+const FILES = new Map();
+function file(k){
+  let p = FILES.get(k); if (p) return p;
+  p = fetch(`voice/${k}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }); p.catch(() => FILES.delete(k));
+  FILES.set(k, p); if (FILES.size > 5) FILES.delete(FILES.keys().next().value);
+  return p;
+}
 function sheet(c, id, g){
   const k = id + '/' + g; let p = BUF.get(k);
   if (p) { BUF.delete(k); BUF.set(k, p); return p; }
-  p = fetch(`voice/${k}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => c.decodeAudioData(b, ok, no))).catch(() => { BUF.delete(k); return null; });
+  p = index(id).then(ix => { const at = ix.P[g]; return file(`${id}/p-${at[0]}`).then(b => b.slice(at[1], at[1] + at[2])); }).then(b => new Promise((ok, no) => c.decodeAudioData(b, ok, no))).catch(() => { BUF.delete(k); return null; });
   BUF.set(k, p); if (BUF.size > 14) BUF.delete(BUF.keys().next().value);
   return p;
 }
