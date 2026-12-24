@@ -3,9 +3,9 @@
    - app shell (PRECACHE + chess.js from cdnjs): cache first, refreshed as a whole when VERSION changes;
      a new version waits until the page asks for it ('skip-waiting'), so one page never mixes two versions
    - navigations: the cached index.html, so the app opens offline
-   - feed.json, yt/ thumbnails, Google Fonts: stale-while-revalidate in a runtime cache
+   - feed.json, yt/ thumbnails, voice/ recordings (once heard), Google Fonts: stale-while-revalidate in a runtime cache
    - anything else, non-GET and range requests: straight to the network */
-const VERSION = /*VERSION*/'8003b4cd2b58'/*END*/;
+const VERSION = /*VERSION*/'beabc993d490'/*END*/;
 const PRECACHE = /*PRECACHE*/[
 "index.html",
 "botphotos.js",
@@ -189,6 +189,7 @@ const PRECACHE = /*PRECACHE*/[
 "ft/duo.js",
 "ft/duo2.js",
 "ft/extra.js",
+"ft/highlights.js",
 "ft/history.js",
 "ft/hub.js",
 "ft/human.js",
@@ -198,6 +199,7 @@ const PRECACHE = /*PRECACHE*/[
 "ft/rook.js",
 "ft/rook3d.js",
 "ft/sound.js",
+"ft/voice.js",
 "ft/wiggle.js",
 "hub/bots.webp",
 "hub/friend.webp",
@@ -334,7 +336,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin === location.origin) {
-    if (/\/feed\.json$/.test(url.pathname) || /\/yt\/[^/]+$/.test(url.pathname)) return swr(e);
+    if (/\/feed\.json$/.test(url.pathname) || /\/yt\/[^/]+$/.test(url.pathname) || /\/voice\/.+/.test(url.pathname)) return swr(e);
     if (OWN.has(url.href.split('#')[0])) e.respondWith(fromShell(req));
     return;
   }

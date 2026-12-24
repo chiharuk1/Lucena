@@ -202,7 +202,9 @@
     return max(end, noise(A, k, {f:1900, q:2.2, a:.001, d:.035, g:.6}), noise(A, k + .012, {f:3000, q:1, a:.004, h:.02, d:.09, g:.16}));
   }
   const ROOK_AT = {shout:.3, hit:1.4};
-  const rookFx = (A0, t) => {
+  const clip = (A, t, b, g) => { const s = A.c.createBufferSource(), k = A.c.createGain(); s.buffer = b; k.gain.value = g; s.connect(k); k.connect(A.out); s.start(t); return t + b.duration; };
+  /* o.word: the announcer's recorded ROOOOK (ft/rook.js); without it the shout is synthesized */
+  const rookFx = (A0, t, o) => {
     const bus = A0.c.createGain(), A = {c:A0.c, out:bus};   // the whole moment sits about twice as loud as a win jingle
     bus.gain.value = .42; bus.connect(A0.out);
     return max(
@@ -210,7 +212,7 @@
       noise(A, t, {type:'lowpass', f:900, q:.7, a:.002, d:.18, g:.28}),
       ...[62, 69, 74].map(m => brass(A, t + .02, hz(m), .26, .06)),
       noise(A, t + ROOK_AT.shout, {f:500, f2:4200, q:2.5, a:.95, d:.1, g:.06}),
-      shout(A, t + ROOK_AT.shout, 1, 150, .75),
+      o && o.word ? clip(A, t + ROOK_AT.shout, o.word, 2.2) : shout(A, t + ROOK_AT.shout, 1, 150, .75),
       ...[50, 57, 62, 66, 69, 74].map(m => brass(A, t + ROOK_AT.hit, hz(m), .9, .055)),
       noise(A, t + ROOK_AT.hit, {type:'highpass', f:4500, q:.5, a:.003, d:1.4, g:.15}),
       noise(A, t + ROOK_AT.hit, {f:7000, q:.6, a:.002, d:.5, g:.07}),
@@ -316,7 +318,7 @@
     if (btn) { btn.classList.add('on'); setTimeout(() => btn.classList.remove('on'), (end - c.currentTime) * 1000); }
   }
   /* the ROOOK moment plays at once (over any move sound); hush() cuts it when the moment is skipped */
-  function rook(){
+  function rook(o){
     try {
       const pk = active();
       if (pk === 'off' || !V[pk] || document.hidden || dead) return false;
@@ -328,7 +330,7 @@
         if (!(u ? u.isActive : performance.now() - gest < 1000)) return false;
       }
       choke('r', c.currentTime);
-      voice(pk, 'rook', c.currentTime + .02, {}, 'r');
+      voice(pk, 'rook', c.currentTime + .02, o || {}, 'r');
       SND.count++; SND.last = {kind:'rook', pack:pk, mine:true, at:Date.now()};
       return true;
     } catch(e){ return false; }

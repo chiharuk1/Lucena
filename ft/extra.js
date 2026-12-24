@@ -409,7 +409,8 @@ addEventListener('keydown', e => {
 });
 /* ---------- the coach in Settings (the picker itself is ft/coachpick.js) ---------- */
 const setc = el('div', 'ctl setco'); { const p = $('set-panel'); if (p) p.insertBefore(setc, p.children[1] || null); }
-const drawSetc = () => { const C = COACHES.cur; setc.innerHTML = `${C.medal}<div style="flex:1"><b>${C.name}</b><div class="lbl2">${C.tag}</div></div><button class="btn" type="button" data-coachpick>Change coach</button>`; };
+const drawSetc = () => { const C = COACHES.cur; setc.innerHTML = `${C.medal}<div style="flex:1"><b>${C.name}</b><div class="lbl2">${C.tag}</div></div><button class="btn" type="button" data-coachpick>Change coach</button>${window.VOICE ? `<label class="setco-v"><input type="checkbox" id="opt-cvoice"${VOICE.on ? ' checked' : ''}> Coach voice</label>` : ''}`; };
+setc.addEventListener('change', e => { if (e.target.id === 'opt-cvoice') VOICE.setOn(e.target.checked); }); LX.on('cvoice', d => { const c = $('opt-cvoice'); if (c) c.checked = d.on; });
 drawSetc();
 LX.on('coach', () => { drawSetc(); if (isPlayMode()) { renderPlay(); if (PL.over) checkOver(); } else if (mode === 'rev' && RV.data) renderReview(true); else if (mode === 'open') { if (window.DUO2 && DUO2.view() !== 'lesson') DUO2.back(); else loadOpening(OP.i, true); } });
 /* ---------- the logo does what the Home button does; on Home it goes back to the top ---------- */

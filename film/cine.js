@@ -144,7 +144,7 @@ document.addEventListener('visibilitychange', kick);
 /* ---------- the loading screen: the L of the logo stands there in dark stone. Something touches it at one point and it
    takes on the logo's cream from there, creeping outwards through the letter as the pictures arrive. At the end the dark field
    lifts away and, on Home, the L flies to its place as the first letter of the opening word. Every full page load, on every
-   page; a tap, key or scroll skips the wait ---------- */
+   page; after the very first visit a tap, key or scroll skips the wait ---------- */
 const ld = document.getElementById('ld');
 /* the letter as a small lit relief. JS works out, for every point of it, which way the surface faces and how far it is from the
    touch when you have to travel through the letter; the shader does the rest. Returns null where WebGL is missing */
@@ -208,7 +208,7 @@ void main(){vec4 q=texture2D(N,u);vec2 v=u*B;float a=texture2D(M,u).a,geo=q.b*1.
 if (ld) {
   const root = document.documentElement, field = ld.querySelector('.ld-f path'), L = ld.querySelector('.ld-l'), dot = ld.querySelector('#ld-w circle'), num = ld.querySelector('b');
   let rl = null; try { rl = relief(ld.querySelector('canvas'), ld.querySelector('.ld-s').getAttribute('d')); if (rl) { rl.draw(0, 0, 0, 0); ld.classList.add('gl'); } } catch(e){ rl = null; }
-  const t0 = performance.now(), TOUCH = 420, home = !location.hash || location.hash === '#home', MIN = home ? 2300 : 1700; let done = false, skip = false, shown = 0, held = 0;
+  let t0 = performance.now(), last = t0; const TOUCH = 420, home = !location.hash || location.hash === '#home', MIN = home ? 2300 : 1700; let done = false, skip = false, shown = 0, held = 0;
   if (home) { SX = side(); seen = true; load(); }
   ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(k => addEventListener(k, () => { skip = true; }, {once:true, passive:true}));
   const io3 = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -223,15 +223,19 @@ if (ld) {
       if (to) { const e = io3(clamp((p - .06) / .94)), k = 1 + (to.h / from.height - 1) * e, kx = 1 + (to.w / from.width - 1) * e; L.style.transform = `translate(${((to.x - from.left) * e).toFixed(1)}px,${((to.y - from.top) * e).toFixed(1)}px) scale(${kx.toFixed(4)},${k.toFixed(4)})`; }
       else { L.style.transform = `translateY(${(-60 * a).toFixed(1)}vh)`; L.style.opacity = 1 - a; }
       if (p < 1) return void requestAnimationFrame(step);
-      lead = !!to; intro = performance.now(); kick(); L.style.transition = 'opacity .25s'; L.style.opacity = 0; setTimeout(() => { if (rl) rl.end(); ld.remove(); }, 300);
+      lead = !!to; intro = performance.now(); kick(); L.style.transition = 'opacity .25s'; L.style.opacity = 0; setTimeout(() => { if (rl) rl.end(); ld.remove(); window.LD_END = performance.now(); }, 300);
     })(s0);
   }
+  if (window.LD) { LD.on = true; LD.n = 0; LD.max = 20; }
+  let first = false; try { first = !localStorage.getItem('ch.ld'); localStorage.setItem('ch.ld', '1'); } catch(e){}     // the very first time, nothing skips it
   (function tick(now){
-    if (done) return; let n = 1, of = 1; if (home) { n = 0; of = N.hero; for (let k = 0; k < N.hero; k++) if (seq('hero', k).ok) n++; } else if (document.readyState !== 'complete') n = .8;
-    const el = now - t0, q = Math.min(n / of, clamp((el - TOUCH) / (MIN - TOUCH))); shown += (q - shown) * .16; if (q >= 1 && shown > .985) shown = 1;
+    if (done) return; const dt = now - last; if (dt > 250) t0 += dt - 16; last = now;     // a tab opened in the background, or a page still busy: the effect waits, it is not skipped
+    let n = 1, of = 1; if (home) { n = 0; of = N.hero; for (let k = 0; k < N.hero; k++) if (seq('hero', k).ok) n++; } else if (document.readyState !== 'complete') n = .8;
+    const el = now - t0, q = Math.min(Math.max(n / of, clamp((el - 3400) / 1200)), clamp((el - TOUCH) / (MIN - TOUCH))); shown += (q - shown) * (1 - Math.pow(.84, Math.min(250, dt || 16) / 16.7));     // pictures still on their way after 3.4 s: the letter fills all the same
+    if (q >= 1 && shown > .985) shown = 1;
     if (shown >= 1 && !held) held = now;
     paint(now); num.textContent = Math.round(shown * 100);
-    if ((held && now - held > 260 && (font || el > 3400)) || (skip && el > 250) || el > 5200) return void leave();
+    if ((held && now - held > 260 && (font || el > 3400)) || (skip && !first && el > 250) || el > 7000) return void leave();
     requestAnimationFrame(tick);
   })(t0);
 }

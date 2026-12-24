@@ -133,7 +133,7 @@ function start(m){
   if (!calm) { bd.dataset.rk = D3 ? 'gl' : '1'; bw.style.willChange = 'transform'; }
   cur = run;
   titleIn(run);
-  try { if (window.SND && SND.rook) SND.rook(); } catch(e){}
+  try { if (window.SND && SND.rook) SND.rook({word:an && an.word}); } catch(e){}
   addEventListener('pointerdown', onSkip, true); addEventListener('keydown', onSkip, true); addEventListener('resize', onResize);
   if (calm) {
     run.anims.push(run.glow.animate([{opacity:0}, {opacity:1, offset:.1}, {opacity:1, offset:.85}, {opacity:0}], {duration:2600, fill:'forwards'}));
@@ -287,13 +287,36 @@ function finish(run){
   if (cur === run) cur = null;
   LX.emit('rook:end', {sq:run.m.to, skipped:!!run.skip});
 }
-function stop(){ clearTimeout(pend); pend = 0; if (cur) { try { if (window.SND && SND.hush) SND.hush(); } catch(e){} finish(cur); } }
+function stop(){ clearTimeout(pend); pend = 0; if (ld) ld.end(true); if (cur) { try { if (window.SND && SND.hush) SND.hush(); } catch(e){} finish(cur); } }
 function onSkip(e){
   if (!cur || cur.done) return;
   if (e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab'].includes(e.key)) return;
   skip(cur);
 }
 function onResize(){ if (cur && !cur.done) skip(cur); }
+
+/* ---------- the announcer ----------
+   A recorded voice (Kokoro-82M, see voice/README.md) sets it up over the flat board, "In this position, you sacrificed... the",
+   and the board turns on ROOOOK. A click or key goes straight to the 3D part; without sound or recordings that is all there is. */
+let an = null, anP = null, ld = null;
+function announcer(){
+  if (anP) return anP; const a = window.SND && SND.ctx ? SND.ctx() : null; if (!a) return Promise.resolve(null);
+  const one = n => fetch(`voice/announcer/${n}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => a.c.decodeAudioData(b, ok, no)));
+  anP = Promise.all(['you', 'they', 'white', 'black', 'rook'].map(one)).then(b => an = {you:b[0], they:b[1], white:b[2], black:b[3], word:b[4]}).catch(() => { anP = null; return null; });
+  return anP;
+}
+function lead(m, u){
+  const a = window.SND && SND.ctx ? SND.ctx() : null, k = u ? (m.color === u ? 'you' : 'they') : m.color === 'w' ? 'white' : 'black';
+  if (!an || !a || a.c.state !== 'running' || !SND.vol()) return start(m);
+  const fr = $('board').closest('.frame'), el = document.createElement('div'), s = a.c.createBufferSource(), g = a.c.createGain(), J = ld = {};
+  el.className = 'rk-lead'; el.innerHTML = `<span>In this position, ${{you:'you', they:'they', white:'White', black:'Black'}[k]} sacrificed…</span>`; fr.appendChild(el);
+  s.buffer = an[k]; g.gain.value = 1.7; s.connect(g); g.connect(a.out); s.start();
+  const go = e => { if (ld !== J || (e && e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab'].includes(e.key))) return; J.end(!!e); start(m); };
+  /* the board starts to turn while "the" is still being said: the word itself comes a moment into the turn */
+  J.t = setTimeout(go, Math.max(0, (s.buffer.duration - AT().shout) * 1000));
+  J.end = cut => { clearTimeout(J.t); if (cut) try { s.stop(); } catch(e){} el.remove(); removeEventListener('pointerdown', go, true); removeEventListener('keydown', go, true); if (ld === J) ld = null; };
+  addEventListener('pointerdown', go, true); addEventListener('keydown', go, true);
+}
 
 /* ---------- when it plays ---------- */
 LX.on('review:step', d => {
@@ -304,14 +327,14 @@ LX.on('review:step', d => {
   stop();
   if (typeof mode === 'undefined' || mode !== 'rev' || !isRook(d.m)) return;
   const m = d.m, data = d.data, i = d.i;
-  pend = setTimeout(() => { pend = 0; if (mode === 'rev' && RV.data === data && RV.idx === i && !document.hidden) start(m); }, DLY);
+  pend = setTimeout(() => { pend = 0; if (mode === 'rev' && RV.data === data && RV.idx === i && !document.hidden) lead(m, data.u); }, DLY);
 });
 LX.on('mode', d => { if (!d || d.mode !== 'rev') stop(); });
 /* the pieces are made while the review is being read, so that the moment starts without a hitch */
-LX.on('review:done', d => { if (d && Array.isArray(d.moves) && d.moves.some(isRook) && !calmNow()) (window.requestIdleCallback || setTimeout)(() => gl3()); });
+LX.on('review:done', d => { if (d && Array.isArray(d.moves) && d.moves.some(isRook) && !calmNow()) (window.requestIdleCallback || setTimeout)(() => gl3()); if (d && Array.isArray(d.moves) && d.moves.some(isRook)) announcer(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
 
-window.ROOOK = {isRook, play:m => start(m), skip:() => skip(cur), stop, on:() => !!cur && !cur.done, state:() => cur ? {t:performance.now() - cur.t0, calm:cur.calm, skip:!!cur.skip, sprites:cur.sprites.length, men:cur.men ? cur.men.length : 0, gl:!!cur.gl} : null, TM, DLY};
+window.ROOOK = {busy:() => !!pend || !!ld || (!!cur && !cur.done), isRook, play:m => start(m), skip:() => skip(cur), stop, on:() => !!cur && !cur.done, state:() => cur ? {t:performance.now() - cur.t0, calm:cur.calm, skip:!!cur.skip, sprites:cur.sprites.length, men:cur.men ? cur.men.length : 0, gl:!!cur.gl} : null, TM, DLY};
 
 /* ---------- styles ---------- */
 const css = `
@@ -332,6 +355,9 @@ html.rk-on{overflow-x:clip}
 .rk-sp{position:absolute;border-radius:50%;z-index:99990;box-shadow:0 0 8px currentColor}
 .rk-fl{position:absolute;inset:0;z-index:99995;opacity:0;background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(255,248,234,.95),rgba(255,206,140,.35) 30%,rgba(255,206,140,0) 60%)}
 .rk-t{position:absolute;left:0;right:0;display:flex;justify-content:center;z-index:99999;white-space:nowrap;font-family:var(--hand),system-ui,sans-serif;font-weight:900;line-height:1;letter-spacing:-.045em}
+.rk-lead{position:absolute;inset:0;z-index:40;pointer-events:none;display:flex;align-items:flex-end;justify-content:center;padding:0 5% 6%;background:linear-gradient(rgba(7,6,6,.1),rgba(7,6,6,.62));animation:rk-in .35s ease-out}
+.rk-lead span{color:#F8EEDC;font-weight:700;font-size:clamp(19px,3.4cqi,30px);line-height:1.25;text-align:center;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+@keyframes rk-in{from{opacity:0}}
 .rk-t.top{top:3%}.rk-t.bot{bottom:4%}
 .rk-l{display:inline-block;opacity:0;color:#F8EEDC;text-shadow:0 .018em 0 #D9A877,0 .036em 0 #C08A55,0 .054em 0 #A3703F,0 .072em 0 #84562D,0 .09em 0 #64401F,0 .16em .3em rgba(0,0,0,.6)}
 .rk-ov.calm .rk-l{opacity:1}

@@ -241,6 +241,13 @@ function goodFlash(){
   clearTimeout(goodFlash.t); goodFlash.t = setTimeout(() => el.classList.remove('on'), 1100);
 }
 
+/* on puzzles your coach has the headline, and says it (ft/voice.js): the lines of theirs that suit a tactic, [solved, wrong] */
+const PZL = {cat:[[1, 2, 3], [0, 1]], raccoon:[[0, 1, 2, 3], [0, 3]], monkey:[[0, 1, 3], [0, 3]], penguin:[[0, 1, 2], [2, 3]], crow:[[0, 1, 3], [0, 2, 3]]};
+function coachSheet(bad, ...a){
+  const C = COACHES.cur, k = PZL[C.id]; if (k) a[1] = C.lines[bad ? 'nudge' : 'praise'][pickOne(k[bad])];
+  sheet(...a);
+  if (k) { AS.el.classList.add('co'); AS.el.querySelector('.d2s-m').innerHTML = C.face(bad ? 'calm' : 'happy'); LX.emit('coach:line', {el:AS.el, id:C.id, text:a[1]}); }
+}
 function puzzleSolved(d){
   if (d.grade === 'shown') return;
   const id = d.id, t0 = Date.now() - 50;
@@ -249,18 +256,18 @@ function puzzleSolved(d){
     let daily = null; try { const D = window.DAILY && DAILY.state(); if (D && D.id === id) daily = D; } catch(e){}
     const xp = xpSince(t0), who = P.missed ? `the move ${esc(userName())} missed` : `${esc(userName())}'s move`;
     const clean = d.grade === 'clean';
-    const title = daily && daily.days[daily.date] === d.grade ? 'Daily puzzle solved!' : clean ? pickOne(GOOD) : pickOne(['Solved!', 'Got there!', 'You found it!']);
-    let text = clean ? `You found ${who} on the first try.` : `You found ${who}.`;
+    const day = daily && daily.days[daily.date] === d.grade, title = clean ? pickOne(GOOD) : pickOne(['Solved!', 'Got there!', 'You found it!']);
+    let text = (day ? 'Daily puzzle solved! ' : '') + (clean ? `You found ${who} on the first try.` : `You found ${who}.`);
     if (daily && daily.streak) text += ` <span class="d2s-fl">${daily.streak}-day streak</span>`;
     if (xp) text += ` <span class="d2s-xp">+${xp} XP</span>`;
-    sheet('good', title, text, 'Continue', () => { if (mode === 'puz') $('next').click(); });
+    coachSheet(0, 'good', title, text, 'Continue', () => { if (mode === 'puz') $('next').click(); });
   }, 380);
 }
 function wrongMove(){
   if (mode === 'puz' && P) {
     let t = $('status').textContent.replace(/ Try again\.$/, '');
     if (hintLvl >= 1) t += ` Hint: ${P.hint || P.theme.toLowerCase() + '.'}`;
-    sheet('bad', 'Not quite', esc(t), 'Try again', null);
+    coachSheet(1, 'bad', 'Not quite', esc(t), 'Try again', null);
   } else if (mode === 'open') {
     setTimeout(() => {   // the coach's nudge or hint is written right after the board flashes
       if (mode !== 'open' || V.view !== 'lesson') return;
@@ -622,6 +629,7 @@ const CSS = `
 .d2s-in{display:flex;align-items:center;gap:14px;max-width:760px;margin:0 auto}
 .d2s-m{flex:none;width:72px;height:72px}
 .d2s-m .mascot{width:100%;height:100%;display:block}
+.d2-sheet.co .d2s-m{display:block!important}.d2s-m .co-img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .d2s-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .d2s-h{font-size:24px;line-height:1.15;font-weight:600;color:var(--st)}
 .d2s-p{font-size:16px;line-height:1.35;color:var(--ink)}

@@ -3,9 +3,9 @@
    Click a coach and they introduce themselves out loud, each in a voice of their own, with the words lighting up below.
    The choice is kept in this browser (ch.coach, ch.coacht) and, with an account, in data/users/<id>/prefs (ACCT.coach).
 
-   Voices are the device's own (speechSynthesis): each coach has a list of voices that suit them, and no two coaches share
-   one while the device has enough. Where there are none, or one does not start, the coach talks in short synthesized
-   syllables instead. Volume follows Settings > Sound, and with sound off only the words show.
+   The voices are recordings (ft/voice.js). Where one cannot be loaded, the device's own (speechSynthesis) step in: each coach has
+   a list of voices that suit them, and no two coaches share one while the device has enough. Where there are none either, or one
+   does not start, the coach talks in short synthesized syllables instead. Volume follows Settings > Sound, and with sound off only the words show.
    Loads after ft/coaches.js, ft/sound.js, ft/extra.js and ft/accounts.js. window.COACHPICK is for the tests. */
 (() => {
 'use strict';
@@ -84,6 +84,7 @@ function speak(id, text, on = {}){
     if (a) try { J.bus = a.c.createGain(); J.bus.gain.value = 1; J.bus.connect(a.out); babble(a.c, J.bus, plan(text, cps).W, o.syl); } catch(e){}
     later(end, len * 1000 + 150);
   };
+  const own = () => {
   const v = voices()[id];
   if (!syn || !v) { syllables(); return J; }
 
@@ -106,6 +107,14 @@ function speak(id, text, on = {}){
   /* a voice that was just cut off needs a moment before the next one, but the first has to start inside the click (Safari) */
   let busy = false; try { busy = syn.speaking || syn.pending || performance.now() - cutAt < 80; } catch(e){}
   if (busy) { try { syn.cancel(); } catch(e){} later(say, 90); } else say();
+  return J;
+  };
+  if (!window.VOICE) return own();
+  /* the recorded voice (ft/voice.js); the device's own only where that cannot be loaded */
+  J.how = 'recorded'; const W = plan(text, 15).W; let going = false;
+  VOICE.say(id, text, {start:() => { going = true; }, word:i => { if (!live()) return; on.word && on.word(i); if (W[i]) chew(W[i].w); }})
+    .then(ok => { if (!live()) return; if (ok || going) end(); else { clear(); own(); } });
+  const cut = J.stop; J.stop = () => { cut(); VOICE.stop(); };
   return J;
 }
 let cutAt = -1e9;
@@ -192,13 +201,15 @@ dlg.addEventListener('close', () => { hush(); stop(); if (join) done(); if (from
 document.addEventListener('click', e => { if (e.target.closest('[data-coachpick], .coach .co-img')) open(false); });
 
 /* ---------- a new visitor ---------- */
+/* never over the loading effect: the question comes when it has ended and the opening word has risen */
+const early = () => document.getElementById('ld') || window.LD_END && performance.now() - LD_END < 1500;
 const canAsk = () => typeof mode === 'string' && mode !== 'online' && mode !== 'acct' && !document.querySelector('dialog[open]') && !document.hidden;
-function offer(){ if (get('ch.join') === 'new' && !picked() && canAsk()) open(true); }
+function offer(){ if (early()) return void setTimeout(offer, 120); if (get('ch.join') === 'new' && !picked() && canAsk()) open(true); }
 LX.boot(() => {
   if (get('ch.join') !== 'new') return;
   if (picked()) return done();
   const acct = window.ACCT ? Promise.race([ACCT.ready().catch(() => {}), new Promise(r => setTimeout(r, 2500))]) : Promise.resolve();
-  acct.then(function wait(){ if (document.getElementById('ld')) return setTimeout(wait, 120); setTimeout(offer, 350); });   // after the opening curtain
+  acct.then(() => setTimeout(offer, 350));
   LX.on('mode', d => { if (d.mode === 'home') setTimeout(offer, 350); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(offer, 350); });
 });

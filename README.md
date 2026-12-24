@@ -13,6 +13,7 @@ It is a plain website with no build step or server: GitHub Pages serves the file
 | `index.html` | The page, the board, the puzzles and the lessons |
 | `ft/` | Features: accounts, coaches, achievements, daily puzzle, online play, sounds and more |
 | `vx/` | The chess variants and their engine |
+| `voice/` | The coaches' recorded lines |
 | `film/`, `skins/`, `coach/`, `hub/`, `img/` | Styles and pictures |
 | `feed.json`, `events.json` | News, videos, the FIDE lists and tournaments |
 | `sw.js` | Offline support |
@@ -24,4 +25,5 @@ Online play and accounts need the [claude.ai version](https://claude.ai/artifact
 
 - Stockfish 17.1, under the GNU GPL version 3. See [`sf/`](sf/README.md) for the licence and the source code.
 - [chess.js](https://github.com/jhlywa/chess.js), loaded from cdnjs.
+- The coaches' voices were made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). See [`voice/`](voice/README.md).
 - Photo credits for the bots are on the site, in the opponent picker.

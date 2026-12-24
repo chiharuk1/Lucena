@@ -1,7 +1,7 @@
 {
   "name": "Lucena Chess",
   "short_name": "Lucena",
-  "description": "Play Stockfish, solve puzzles from the games of the world's best, try over 100 chess variants, and learn from three philosophers.",
+  "description": "Your move, blunder your queen in peace. Fully asbestos free.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
