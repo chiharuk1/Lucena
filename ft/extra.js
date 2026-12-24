@@ -19,9 +19,33 @@ const KIND = {std:'Wood', meadow:'Matte', f1:'Asphalt', slate:'Stone', green:'Ma
 const PKIND = {classic:'Staunton', gold:'Metal', ruby:'Lacquer', frost:'Glass', wood:'Wood'};
 const SETS = [['s-cinema', 'Cinema', 'Wood', 'std', 'classic'], ['s-gold', 'After dark', 'Gold', 'midnight', 'gold'], ['s-ruby', 'Ruby room', 'Lacquer', 'burgundy', 'ruby'], ['s-library', 'Library', 'Boxwood', 'walnut', 'wood'],
   ['s-frost', 'First frost', 'Glass', 'ice', 'frost'], ['s-marble', 'Museum', 'Marble', 'marble', 'gold'], ['s-neon', 'Night shift', 'Glow', 'neon', 'frost']];
+/* what a design is shown with: a different position for every set, board and pieces, each from a master game in the puzzle
+   collection (Spassky-Fischer 1970, Carlsen-Anand 2014, Karpov-Kasparov 1985 and so on) */
+const POSN = [
+  '6k1/p1q4p/3r2p1/1p1N2P1/2nQ1P2/7P/P3R3/6K1', '1kbr3r/1p2qp2/p1p2n1p/PnNp4/3P2pN/1Q1BP1P1/1P3PP1/R1R3K1', '6rr/1k3p2/1pb1p1np/p1p1P2R/2P3R1/2P1B3/P1BK1PP1/8',
+  '4r3/5pk1/7p/8/1p4P1/1P1Rq1P1/1N4BP/1NrR3K', '4q2k/2r1r1p1/4Pn1p/p1p2R2/P2pQ2P/1P1B1R2/6P1/6K1', '1rq3k1/1p2rp2/2n1p1pb/pRN4p/P1PpQ3/3P2PP/5PB1/1R4K1',
+  'kr2r3/3b1p1p/pq3p2/2bP1p1N/2pN4/P1Q2R1P/1PP3P1/1K1R4', '3r2k1/pb1r1pp1/1pn2q1p/3B4/6Q1/P4NP1/1P3PP1/3RR1K1', 'rn2r1k1/pp3p1p/3p2p1/2pP3P/2P5/2N5/PPKQ3P/1R3B1q',
+  '2R5/4bppk/1p1p4/5R1P/4PQ2/5P2/r4q1P/7K', '3r1k2/pR3pbn/r6p/2p1P3/2P3RP/1KB2N2/8/8', '6rk/5pqp/1pnr4/p1pnPp2/8/PP1PPNPP/5Q1K/1R2RB2',
+  'r1b1r1k1/1p4p1/8/pPpq1p1p/3npR1P/2QP2P1/PB2P1B1/1R2K3', 'r3qr1k/pb1n2pp/1p1bp3/5pB1/2BP3R/1Q3N2/PP3PPP/2R3K1', '2r3k1/2bq1p1p/2R5/3rp1p1/2QP4/p3P1B1/6PP/R5K1',
+  '3rrbk1/7b/2pq3p/2p1pppn/2P5/1PNP1PNP/1B3QP1/1R1R3K', '4r1k1/pp3p2/2p1r1q1/3pn1p1/4Pn1p/1PR2PP1/PB3Q1P/3R1BK1', '1kr5/3p1pR1/p3p2p/1p2PP1P/1q1NQ3/bPr5/P1P5/1K1R4',
+  '3r4/4k2p/1rp3p1/8/p3pnN1/PbN1K3/1P2P2P/2R2R2', '2q2rk1/6bp/4pnp1/p2p4/Nn1P4/1P2B1PP/1N1Q1P2/2R2K2', '8/1pb3k1/2p1r1p1/p2p2np/3P1q2/P4P2/1P3QPP/1B2R1BK',
+  '5bk1/6r1/2p4n/2N3R1/3P2b1/r4qB1/3Q1P2/4R1K1', '2bq2rk/pr2p1bp/2np4/2p2p1P/2P1PB2/1PN1RN2/P4QP1/5RK1', 'r4r2/bp1kqpR1/p1pp3p/4Pp2/3P4/2P5/PP1Q4/2KBR3',
+  'r2r4/4b2k/pq4pB/1p1p1p2/P1B1pP2/6QP/2P3P1/1R3R1K', 'r3r1k1/4Bpbp/3p2p1/2pP4/Pn2PnqP/2N2NP1/1P3P2/R2QR1K1', 'r4rk1/1bq1np1p/p4np1/6B1/1p1R4/P1N2N2/1PQ2PPP/1B4K1',
+  'r1qr2k1/pp3bpp/n7/1NbP1p2/Qp2pN2/P3P1BP/5PP1/2RR2K1', '5b1k/3q1p2/p4p2/1p1P3r/5PbN/P1r2BP1/7P/3RRQ1K', '3r4/2p3kp/1p3p2/p1p1PQr1/P1Pq4/3P1Pp1/2P3K1/4RR2',
+  '3r3k/q5pp/p2P2b1/Pp1Qp1Pn/1P6/2r2P2/B3N2P/3RKR2', '5krr/1bq5/4pp2/4Rp2/1P6/5PP1/1Q1N3P/3R2K1', '5rk1/5qp1/4n1Np/p1ppQ3/Prb3PP/4P1KB/5P2/1R2R3',
+  '1rb3k1/p2p1pb1/2p3pp/2Bn4/1P2N1PP/q4N1B/2QKP3/3R4', 'br3n1R/3knQ2/p2q2p1/3P4/1rp3P1/2N2P2/1PK1B3/1R6', '3r1q1k/p2n2pp/5p2/3BbP1Q/2PpR3/3P4/Pr3B1P/5R1K',
+  'R7/1p3pp1/1Pb2k2/p1np1n2/P3p3/2N3P1/2K3P1/7R', '3r1rk1/2N1p3/5bp1/1p2n2p/3np1BP/P3B3/3R1PP1/3R2K1', '2r5/1pPR2R1/p3k3/2BnP3/P4nP1/7r/1P6/5K2',
+  '4r1rk/1p2n2p/2p2p2/5P2/3PpR2/pPN1P2P/P7/1K5R', '6kr/pp1r1pp1/1b1Pp2p/2p1Pb1P/2B3q1/PPB5/4Q1P1/R4RK1', '5rk1/pp1qnr1p/4b1p1/3pBn2/3Pp2Q/2P1N2P/PP2BRP1/5RK1',
+  '1k1r4/4bp2/Bq1pp3/2n3p1/4n1P1/R4N2/1PP2Q2/1K3R2', '6r1/pp6/4P3/5P1p/Pp1n3P/1P1p2P1/4k1K1/2R1B3', 'rr4k1/3b1p2/2p2npp/4N3/p3PP2/4R2P/1PB3P1/3R2K1',
+  '7Q/2p1q3/7p/pB2rkp1/4R3/P1P2P2/P5PK/3r4', 'r1q3k1/1Np2pp1/pr3b1p/3P1b2/8/1Q3P2/PP4PP/2R1RB1K', '3R2bk/1p5p/2p2p2/p7/2P4P/3Q4/5PP1/q3rBK1',
+  'r2qnk2/ppp1N1pQ/3p1p2/2b5/2b2P1B/8/P1P3PP/1R5K', '2r5/p3bp2/2p3k1/2P2ppp/3P4/3K1B1P/P4PP1/1R6', '5rk1/4q1p1/1pb4p/4n3/2P1p3/1P2Q1P1/4BN1P/R5K1',
+  '1r6/4npk1/1p1n2pp/p1p1p3/P1P1P3/2P1NPPP/4KB2/1R6', 'r5k1/p1b1nbp1/1pp1rp1B/8/P1PqN1Q1/3N3P/4RPP1/4R1K1', 'r5k1/1p3pp1/4p2p/PP3n2/1Q6/4PP1P/1B2qP2/2R3K1',
+  '7r/1Rnkpp1p/6p1/r7/p2P4/2N5/P2K1PPP/7R', 'r1br4/pp2qpk1/8/4pR2/2P4P/P7/1PQ1KPP1/5B1R', '4r1k1/1p1b1ppp/1q3n2/p2p4/3Nr3/1NQ1R2P/PPP2PP1/4R1K1'];
+const DESIGNS = SETS.map(s => s[0]).concat(BOARDS.map(b => 'b-' + b[0]), PSETS.map(p => 'p-' + p[0]));
+const posFor = (b, p, set) => POSN[Math.max(0, DESIGNS.indexOf(set || (b ? 'b-' + b : 'p-' + p))) % POSN.length];
 const FRAME = '<svg class="sk-f" viewBox="0 0 400 430" aria-hidden="true"><path d="M13 1.500H387A11.5 11.5 0 0 1 398.5 13V376A11.5 11.5 0 0 1 387 387.500H268C250 387.5 246 396 238 407.500S224 428.5 206 428.500H13A11.5 11.5 0 0 1 1.5 417V13A11.5 11.5 0 0 1 13 1.500Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path class="sk-b" d="M13 1.500H387A11.5 11.5 0 0 1 398.5 13V376A11.5 11.5 0 0 1 387 387.500H268C250 387.5 246 396 238 407.500S224 428.5 206 428.500H13A11.5 11.5 0 0 1 1.5 417V13A11.5 11.5 0 0 1 13 1.500Z"/><path class="sk-l" d="M13 1.500H387A11.5 11.5 0 0 1 398.5 13V376A11.5 11.5 0 0 1 387 387.500H268C250 387.5 246 396 238 407.500S224 428.5 206 428.500H13A11.5 11.5 0 0 1 1.5 417V13A11.5 11.5 0 0 1 13 1.500Z" pathLength="1"/></svg>';
 const sw = (b, p) => { const B = BOARDS.find(x => x[0] === b) || BOARDS[0]; return `<span class="sk-m" aria-hidden="true"><i style="background:${B[2]}">${svgFor(p, 'b', 'n')}</i><i style="background:${B[3]}">${svgFor(p, 'w', 'n')}</i></span>`; };
-const card = (img, name, tag, b, p) => `<button type="button" class="sk" data-b="${b || ''}" data-p="${p || ''}">${FRAME}<img src="skins/${img}.webp" alt="" loading="lazy" decoding="async">${sw(b || SET.board, p || SET.pieces)}<span class="sk-n">${esc(name)} <em>${esc(tag)}</em></span></button>`;
+const card = (img, name, tag, b, p) => `<button type="button" class="sk" data-b="${b || ''}" data-p="${p || ''}" data-n="${img}">${FRAME}<img src="skins/${img}.webp" alt="" loading="lazy" decoding="async">${sw(b || SET.board, p || SET.pieces)}<span class="sk-n">${esc(name)} <em>${esc(tag)}</em></span></button>`;
 const sk = page('skins');
 let drawn = false;
 function drawSkins(){
@@ -44,10 +68,10 @@ sk.addEventListener('click', e => { const c = e.target.closest('.sk'); if (!c) r
   const NS = 'http://www.w3.org/2000/svg', box = document.createElementNS(NS, 'svg'); box.setAttribute('width', 0); box.setAttribute('height', 0); box.setAttribute('aria-hidden', 'true'); box.style.position = 'absolute';
   box.innerHTML = '<defs><radialGradient id="sk-gl" gradientUnits="userSpaceOnUse" cx="200" cy="180" r="300"><stop offset="0" stop-color="#C98F5C" stop-opacity=".30"/><stop offset=".55" stop-color="#8A5A34" stop-opacity=".12"/><stop offset="1" stop-color="#8A5A34" stop-opacity="0"/></radialGradient></defs>';
   document.body.appendChild(box); const gl = box.querySelector('#sk-gl'), sheen = el('span', 'sk-sh'); let on = null, q = 0, px = 0, py = 0;
-  /* the real board with the real pieces, from a quiet Italian Game */
-  const POS = 'r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQ1RK1', CELLS = POS.split('/').flatMap(r => [...r].flatMap(c => /\d/.test(c) ? Array(+c).fill('') : [c])), pv = el('span', 'sk-pv'); let pvT = 0;
+  /* the real board with the real pieces */
+  const cells = pos => pos.split('/').flatMap(r => [...r].flatMap(c => /\d/.test(c) ? Array(+c).fill('') : [c])), pv = el('span', 'sk-pv'); let pvT = 0;
   const show = c => { const b = c.dataset.b || SET.board, p = c.dataset.p || SET.pieces, th = b === 'std' ? 'cinema' : b;
-    pv.innerHTML = `<span class="frame nocoord${b === 'f1' ? ' f1' : ''}"${b === 'f1' ? '' : ` data-theme="${th}"`}><span class="bwrap"><span class="board">${CELLS.map((x, i) => `<span class="sq${(i + (i >> 3)) % 2 ? ' d' : ''}">${x ? `<span class="pc">${svgFor(p, x === x.toUpperCase() ? 'w' : 'b', x.toLowerCase())}</span>` : ''}</span>`).join('')}</span></span></span>`;
+    pv.innerHTML = `<span class="frame nocoord${b === 'f1' ? ' f1' : ''}"${b === 'f1' ? '' : ` data-theme="${th}"`}><span class="bwrap"><span class="board">${cells(posFor(c.dataset.b, c.dataset.p, /^s-/.test(c.dataset.n) ? c.dataset.n : '')).map((x, i) => `<span class="sq${(i + (i >> 3)) % 2 ? ' d' : ''}">${x ? `<span class="pc">${svgFor(p, x === x.toUpperCase() ? 'w' : 'b', x.toLowerCase())}</span>` : ''}</span>`).join('')}</span></span></span>`;
     c.appendChild(pv); void pv.offsetWidth; c.classList.add('see'); };
   const unsee = () => { clearTimeout(pvT); sk.querySelectorAll('.see').forEach(c => c.classList.remove('see')); };
   sk.addEventListener('focusin', e => { const c = e.target.closest('.sk'); if (c && c.matches(':focus-visible')) { unsee(); show(c); } }); sk.addEventListener('focusout', unsee);
@@ -62,13 +86,14 @@ sk.addEventListener('click', e => { const c = e.target.closest('.sk'); if (!c) r
   });
   sk.addEventListener('pointerleave', leave); LX.on('mode', leave);
 }
-/* Settings: the board beside the pickers tries on whatever you point at, and goes back when you leave */
+/* Settings: the board beside the pickers tries on whatever you point at, and goes back when you leave; each design brings its own position */
 {
   let worn = '';
-  const wear = (b, p) => { const k = (b || '') + '|' + (p || ''); if (k === worn || !B.G) return; worn = k; const b0 = SET.board, p0 = SET.pieces; if (b) SET.board = b; if (p) SET.pieces = p; try { applyFrame(); renderBoard(); } finally { SET.board = b0; SET.pieces = p0; } };
+  const wear = (b, p) => { const k = (b || '') + '|' + (p || ''); if (k === worn || !B.G) return; worn = k; const b0 = SET.board, p0 = SET.pieces, G0 = B.G, l0 = B.last; if (b) SET.board = b; if (p) SET.pieces = p; if (b || p) { B.G = new Chess(posFor(b, p) + ' w - - 0 1'); B.last = null; }
+    try { applyFrame(); renderBoard(); } finally { SET.board = b0; SET.pieces = p0; B.G = G0; B.last = l0; } };
   ['opt-board', 'opt-pieces'].forEach(id => { const g = $(id); if (!g) return;
     g.addEventListener('pointerover', e => { if (e.pointerType === 'touch') return; const o = e.target.closest('.opt'); wear(o && o.dataset.board, o && o.dataset.pieces); });
-    g.addEventListener('pointerleave', () => wear()); g.addEventListener('click', () => { worn = ''; }); });
+    g.addEventListener('pointerleave', () => wear()); g.addEventListener('click', e => { worn = ''; const o = e.target.closest('.opt'), id = o && (o.dataset.board || o.dataset.pieces); if (id && matchMedia('(hover: hover)').matches && g.matches(':hover')) wear(o.dataset.board, o.dataset.pieces); }); });
 }
 /* columns drift at different speeds as the page scrolls */
 const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e){ return false; } };

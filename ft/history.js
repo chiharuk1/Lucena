@@ -272,7 +272,7 @@ function reviewGame(g){
   const c = new Chess(g.sf || undefined); w.sans.forEach(s => c.move(s));
   const nm = namesOf(g);
   setMode('rev');
-  analyse(c, {white:nm.w, black:nm.b, orient:g.u || 'w', set:'classic', u:g.u || null});
+  analyse(c, {white:nm.w, black:nm.b, orient:g.u || 'w', set:'classic', u:/same device/i.test(String(g.on || '')) ? null : g.u || null});   // a game on one screen belongs to both players
 }
 function analyseGame(g){
   const w = walk(g);

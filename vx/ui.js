@@ -154,6 +154,7 @@ function hubHTML() {
       <div class="vxinfo" id="vx-info"></div>
       <div class="actions">
         <button class="btn primary" id="vx-new" type="button">New game</button>
+        <button class="btn" id="vx-review" type="button" hidden>Review game</button>
         <button class="btn" id="vx-undo" type="button">Take back</button>
         <button class="btn" id="vx-pass" type="button" hidden>Pass</button>
         <button class="btn" id="vx-peek" type="button" hidden>Peek</button>
@@ -197,6 +198,7 @@ function init() {
   $i('vx-back').addEventListener('click', () => { if (S.net) { S.net.leave('back'); return; } leaveGame(); S.view = 'hub'; show(); try { location.hash = 'vx'; } catch (e) {} });
   $i('vx-new').addEventListener('click', () => S.view === 'go' ? goNew() : newGame());
   $i('vx-undo').addEventListener('click', () => S.view === 'go' ? goUndo() : undo());
+  $i('vx-review').addEventListener('click', review);
   $i('vx-resign').addEventListener('click', () => S.view === 'go' ? goResign() : resign());
   $i('vx-pass').addEventListener('click', () => {
     if (S.view === 'go') return goHuman(-1);
@@ -366,6 +368,30 @@ function finish(r) {
     try { addXP(30, `Won at ${S.V.name}`); } catch (e) {}
     toast_(`You win at ${S.V.name}!`, true);
   }
+}
+/* Game review runs on Stockfish, which only knows the normal rules. These variants keep every one of them and change only the
+   starting position or what you can see. The game is replayed move by move first, so a review never opens on a game that differs */
+const REVIEWABLE = {blindfold:1, stealth:1, transcendental:1, peasant:1};
+function reviewable() {
+  if (!S.over || S.net || S.view !== 'game' || !REVIEWABLE[S.id] || S.hist.length < 2 || !window.Chess || typeof analyse !== 'function') return null;
+  if (S.rvFor === S.over) return S.rvG;
+  S.rvFor = S.over; S.rvG = null;
+  try {
+    const sq = i => 'abcdefgh'[S.G.X[i]] + (S.G.Y[i] + 1);
+    const men = pos => { const g = Array.from({length: 8}, () => Array(8).fill('')); pos.b.forEach((p, i) => { if (p) g[7 - S.G.Y[i]][S.G.X[i]] = p.c ? p.t.toLowerCase() : p.t; }); return g.map(r => { let s = '', n = 0; for (const x of r) if (x) { s += (n || '') + x; n = 0; } else n++; return s + (n || ''); }).join('/'); };
+    const p0 = S.hist[0].pos, G = new Chess(`${men(p0)} ${p0.turn ? 'b' : 'w'} ${S.V.castle && S.V.castle.length ? 'KQkq' : '-'} - 0 1`);
+    for (let i = 0; i < S.hist.length; i++) {
+      const m = S.hist[i].m, after = i + 1 < S.hist.length ? S.hist[i + 1].pos : S.pos;
+      if (!G.move({from: sq(m.f), to: sq(m.t), promotion: m.promo ? m.promo.toLowerCase() : undefined}) || G.fen().split(' ')[0] !== men(after)) return null;
+    }
+    S.rvG = G;
+  } catch (e) { S.rvG = null; }
+  return S.rvG;
+}
+function review() {
+  const G = reviewable(); if (!G) return;
+  const cpu = S.opp === 'cpu', me = humanTeam(), nm = c => cpu ? (c === me ? 'You' : 'Computer') : c ? 'Black' : 'White', u = cpu ? (me ? 'b' : 'w') : null;
+  setMode('rev'); analyse(G, {white: nm(0), black: nm(1), orient: u || 'w', set: 'classic', u});
 }
 function resultText(r) {
   if (r.text) return r.text;
@@ -813,6 +839,7 @@ function render() {
   $i('vx-moves').innerHTML = S.hist.length ? S.hist.map((h, k) => `<span class="vxmv"><i style="background:${colorHex(h.c)}"></i>${k + 1}. ${escH(h.label)}</span>`).join('') : '<span class="sub">Moves appear here.</span>';
   const mv = $i('vx-moves'); mv.scrollTop = mv.scrollHeight;
   $i('vx-undo').disabled = !S.hist.length;
+  $i('vx-review').hidden = !reviewable();
 }
 function prisonText(o) { const k = Object.keys(o || {}).filter(t => o[t] > 0); return k.length ? k.map(t => `${o[t]}× ${S.G.defs[t].n.toLowerCase()}`).join(', ') : 'nobody'; }
 
@@ -1139,7 +1166,7 @@ function goPanel() {
   $i('vx-blurb').textContent = S.V.blurb;
   $i('vx-rules').innerHTML = S.V.rules.map(r => `<li>${escH(r)}</li>`).join('');
   $i('vx-house').hidden = true;
-  $i('vx-pk0').innerHTML = ''; $i('vx-pk1').innerHTML = ''; $i('vx-selact').innerHTML = ''; $i('vx-b2wrap').hidden = true; $i('vx-peek').hidden = true;
+  $i('vx-pk0').innerHTML = ''; $i('vx-pk1').innerHTML = ''; $i('vx-selact').innerHTML = ''; $i('vx-b2wrap').hidden = true; $i('vx-review').hidden = true; $i('vx-peek').hidden = true;
 }
 const goHumanColor = () => S.side === 0 ? GO.BLACK : GO.WHITE;
 function goIsHuman() { return S.opp === 'friend' || S.go.g.toPlay === goHumanColor(); }

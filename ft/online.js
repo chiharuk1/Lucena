@@ -480,6 +480,13 @@ function finishLocal(r){
     elo:null, bot:null, opponent:'Friend (same device)', tc:L.tc, moves:L.G.history(), startFen:null, n960:null, takebacks:0,
     resigned:r.why === 'resign' && res === 'loss', t0:L.t0, t1:Date.now(), local:true, msLeft:L.clk ? Math.round(L.clk.remaining(L.user)) : null});
 }
+/* two people at one screen: the review speaks to both (u: null), and it does not count towards one player's badges or trends */
+const canReview = () => !!L && !!L.result && L.result.r !== '*' && L.moves.length > 1;
+function reviewLocal(){
+  if (!canReview()) return;
+  const G = new Chess(), u = L.user; L.G.history().forEach(s => G.move(s));
+  setMode('rev'); analyse(G, {white:u === 'w' ? 'You' : 'Friend', black:u === 'b' ? 'You' : 'Friend', orient:u, set:'classic', u:null});
+}
 function flipSoon(){
   clearTimeout(flipT);
   const me = L;
@@ -601,6 +608,7 @@ function act(k){
     else if (k === 'draw') arm(k, () => finishLocal({r:'1/2-1/2', why:'agreement'}));
     else if (k === 'abort') finishLocal({r:'*', why:'abort'});
     else if (k === 'again') startLocal(other(L.user));
+    else if (k === 'review') reviewLocal();
     else if (k === 'leave') { if (!L.result && L.moves.length >= 2) arm(k, () => { L = null; persist(); bind(); }); else { L = null; persist(); bind(); } }
     return;
   }
@@ -1288,7 +1296,7 @@ function actsHTML(vx){
   if (L) {
     const t = L.G.turn();
     if (!L.result) h = (L.moves.length < 2 ? b('abort', 'Abort') : hold('resign', `Resign (${CN[t]})`, `Confirm: ${CN[t]} resigns`) + hold('draw', 'Agree a draw', 'Confirm the draw'));
-    else h = b('again', 'New game', 'primary', false, 'New game, colours swapped');
+    else h = b('again', 'New game', 'primary', false, 'New game, colours swapped') + (canReview() ? b('review', 'Review game') : '');
     h += b('flip', 'Flip', '', false, 'Flip the board') + '<span class="sp"></span>' + (L.result || L.moves.length < 2 ? b('leave', 'Leave') : hold('leave', 'Leave', 'Leave this game?'));
   } else if (g) {
     if (isPlayer()) {

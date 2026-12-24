@@ -431,7 +431,7 @@ function playEnd(d, t0){
 /* the online page's own buttons after a game: Rematch (or New game on one device), New opponent */
 function onlineButtons(box){
   const out = [];
-  for (const k of ['again', 'rematch', 'newopp']) {
+  for (const k of ['again', 'review', 'rematch', 'newopp']) {
     const a = document.querySelector(`${box} [data-oa="${k}"]:not([disabled])`);
     if (a && !a.closest('[hidden]')) out.push({label:a.textContent.trim(), sel:`${box} [data-oa="${k}"]`});
   }
@@ -446,7 +446,7 @@ function vxEnd(d, t0){
   const tiles = cpu ? [tile('gold', 'Total XP', `${BOLT}<b data-n="${xp}" data-pre="+">+${xp}</b>`), tile('purple', 'Level', `<b>${lvl || '–'}</b>`)] : [];
   const sub = cpu ? `${d.name} · ${d.reason || ''}`.replace(/ · $/, '') : net ? [d.name, d.opponent ? 'vs ' + d.opponent : ''].filter(Boolean).join(' · ') : d.name;
   endCard({host:'vx-frame', gid:'vx', result:cpu || net ? d.result : 'draw', title, sub, tiles,
-    buttons:net ? onlineButtons('#ol-vxa') : [{label:'New game', sel:'#vx-new'}]});
+    buttons:net ? onlineButtons('#ol-vxa') : [{label:'New game', sel:'#vx-new'}].concat($('vx-review') && !$('vx-review').hidden ? [{label:'Review game', sel:'#vx-review'}] : [])});
 }
 
 /* the lesson's end card: over the lesson panel (the whole screen on phones) */
