@@ -522,3 +522,4 @@ html.fit #play-panel.pre>.moves,#play-panel.pre>.moves,#play-panel.pre #undo,#pl
 #op-prog{flex:none;white-space:nowrap}.op-pr .btn{padding-inline:10px}
 
 @media(min-width:901px){.ol-qtc{grid-template-columns:repeat(3,1fr)!important}}
+@media (max-width:360px){.film .btn.pb{--s:52px;font-size:21px!important;padding:0 58px!important}}

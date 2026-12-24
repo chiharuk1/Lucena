@@ -11,13 +11,17 @@ const pad = n => String(n).padStart(2, '0');
 function img(src){ let i = cache[src]; if (!i) { i = cache[src] = new Image(); i.decoding = 'async'; i.onload = () => { const go = () => { i.ok = true; kick(); }; i.decode ? i.decode().then(go, go) : go(); }; i.src = src; } return i; }
 const seq = (name, k) => img(`film/${name}-${pad(k)}.jpg`);
 /* fx: where the subject sits across the picture, for narrow screens */
-const SC = [
+const BASE = [
   {el:'sc-hero', word:'Lucena', by:.585, seq:'hero', n:N.hero, a:'film/hero-a.jpg', b:'film/hero-b.jpg', fx:.72},
   {el:'sc-play', word:'Play', by:.52, m:'play', still:'film/play.jpg', fx:.5},
   {el:'sc-puz', word:'Solve', by:.50, seq:'fall', n:N.fall, a:'film/fall-a.jpg', b:'film/fall-b.jpg', fx:.8},
   {el:'sc-duel', word:'Duel', by:.60, gap:[2, .555, .685], m:'duel', still:'film/duel.jpg', fx:.7},
   {el:'sc-learn', word:'Learn', by:.60, m:'pawn', still:'film/pawn.jpg', fx:.8}
-].map(s => (s.el = document.getElementById(s.el), s));
+], SC = BASE.map(s => ({...s, el:document.getElementById(s.el)}));
+/* a season (film/xmas.js) may dress the film in other pictures and decorate the words for a while; dress(null) takes it all off again */
+let TH = window.XMAS && XMAS.on ? XMAS : null;
+const wear = () => SC.forEach((s, k) => { const el = s.el; for (const q in s) delete s[q]; Object.assign(s, TH ? TH.scenes[k] : BASE[k], {el}); }); if (TH) wear();
+function dress(t){ TH = t; wear(); POP.t = {}; POP.bits = []; POP.art = null; LET = []; loaded = false; if (seen) load(); size(); kick(); }
 const clamp = v => Math.max(0, Math.min(1, v));
 let W = 0, H = 0, cur = -1, raf = 0, seen = false, onFilm = null;
 /* on a computer that cannot keep up, the picture is drawn with fewer points (its own files are 960 wide, so little is lost),
@@ -52,13 +56,13 @@ function rect(i, zoom, fx, still){
 }
 function put(i, alpha, zoom, fx, c){
   if (!i || !i.ok || alpha <= 0) return false; const x = c || ctx;
-  x.globalAlpha = alpha; x.drawImage(i, ...rect(i, zoom, fx)); x.globalAlpha = 1; return true;
+  x.globalAlpha = alpha; i.at ? x.drawImage(i.src, ...i.at, ...rect(i, zoom, fx)) : x.drawImage(i, ...rect(i, zoom, fx)); x.globalAlpha = 1; return true;
 }
 /* ---------- the words: one per scene, in the lettering of the logo, standing behind the table. Every picture has a mask of
    its board and pieces (film/m-*.webp, rendered with the same camera); the word is drawn on its own layer, the mask is cut
    out of it, and the rest is laid over the picture. Letters come up from behind the table one after another ---------- */
 const tc = document.createElement('canvas'), tx = tc.getContext('2d'), FACE = '700 100px UnifrakturCook';
-const mask = (n, k) => img(`film/m-${n}${k == null ? '' : '-' + pad(k)}.webp`);
+const mask = (n, k) => TH && k != null && TH.mask ? TH.mask(n, k, img) : img(`film/m-${n}${k == null ? '' : '-' + pad(k)}.webp`);
 let font = false, intro = 0, lead = false;
 const side = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--side')) || 0;
 let SX = 0;
@@ -69,13 +73,13 @@ function setting(s, pic){
   let fs = fs0; const off = () => [...s.word].map((_, i) => tx.measureText(s.word.slice(0, i)).width * fs / 100);
   const R = rect(pic, 1, s.fx, true), y = tall ? H * .3 : R[1] + R[3] * s.by;
   /* a piece may stand inside the word: the letters before it end at its left side, the rest start at its right */
-  if (!tall && s.gap) { const [n, a, b] = s.gap, L = R[0] + R[2] * a, Q = R[0] + R[2] * b, wl = tx.measureText(s.word.slice(0, n)).width, wr = tx.measureText(s.word.slice(n)).width; fs = Math.min(fs0, (L - x0) / wl * 100, (W * 1.02 - Q) / wr * 100); const o = off(), x = L - wl * fs / 100; return {fs, x, y, off:o.map((v, i) => i < n ? v : v - o[n] + Q - x)}; }
+  if (!tall && s.gap) { const [n, a, b] = s.gap, L = R[0] + R[2] * a, Q = R[0] + R[2] * b, wl = tx.measureText(s.word.slice(0, n)).width, wr = tx.measureText(s.word.slice(n)).width; fs = Math.min(fs0, (L - x0) / wl * 100, wr ? (W * 1.02 - Q) / wr * 100 : 1e9); if (TH && fs < fs0 * .6) fs = fs0; else { const o = off(), x = L - wl * fs / 100; return {fs, x, y, off:o.map((v, i) => i < n ? v : v - o[n] + Q - x)}; } }   // no room beside the piece on this screen: the word runs on behind it
   return {fs, x:x0 + (A - w100 * fs / 100) / 2, y, off:off()};
 }
 const eo = t => 1 - Math.pow(1 - t, 4);
 function word(k, show, t, pic, mk, zoom){
   const s = SC[k]; if (!font || show <= 0 || !pic || !pic.ok) return; const g = setting(s, pic), n = s.word.length;
-  const Y0 = Math.max(0, Math.floor(g.y - g.fs * 1.15)), Y1 = Math.min(H, Math.ceil(g.y + g.fs * .27)), bh = Y1 - Y0; if (bh <= 0) return;
+  const Y0 = Math.max(0, Math.floor(g.y - g.fs * (TH ? 1.35 : 1.15))), Y1 = Math.min(H, Math.ceil(g.y + g.fs * .27)), bh = Y1 - Y0; if (bh <= 0) return;
   if (tc.width !== W || tc.height !== H) { tc.width = W; tc.height = H; }
   tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, Y0, W, bh); tx.font = FACE.replace('100px', g.fs.toFixed(1) + 'px'); tx.textBaseline = 'alphabetic';
   const c = tx.createLinearGradient(0, g.y - g.fs * .78, 0, g.y + g.fs * .1); c.addColorStop(0, '#E2C8A2'); c.addColorStop(.55, '#B98654'); c.addColorStop(1, '#6A4022'); tx.fillStyle = c;
@@ -87,9 +91,10 @@ function word(k, show, t, pic, mk, zoom){
     if (M.l > .001) { const u = (M.px * d - cx0) / (g.fs * .42), v = (M.py * d - (g.y - g.fs * .3)) / (g.fs * .9); up = M.l * Math.exp(-u * u - v * v) * g.fs * .085; }
     const x = g.x + g.off[i] + (k ? dx : 0) + wx, y = g.y + (1 - p) * g.fs * .8 - up + wy; if (p > .9) LET.push({k, i, x:x / d, y:(y - g.fs * .74) / d, w:Math.min(w, g.fs * .8) / d, h:g.fs * .82 / d, fs:g.fs / d});
     const pp = POP.t[k + ':' + i]; let e = pp ? (now - pp) / 620 : 1;
-    if (e < 1) { const z = 1 + .34 * Math.exp(-4.6 * e) * Math.sin(e * 15 + .5), r = .16 * Math.exp(-4 * e) * Math.sin(e * 17) * (i % 2 ? 1 : -1), mx = x + w / 2, my = y - g.fs * .3; tx.save(); tx.translate(mx, my); tx.rotate(r); tx.scale(z, z); tx.fillText(s.word[i], -w / 2, g.fs * .3); tx.restore(); }
-    else tx.fillText(s.word[i], x, y);
+    if (e < 1) { const z = 1 + .34 * Math.exp(-4.6 * e) * Math.sin(e * 15 + .5), r = .16 * Math.exp(-4 * e) * Math.sin(e * 17) * (i % 2 ? 1 : -1), mx = x + w / 2, my = y - g.fs * .3; tx.save(); tx.translate(mx, my); tx.rotate(r); tx.scale(z, z); TH ? TH.letter(tx, s.word[i], g.fs, -w / 2, g.fs * .3, k, i, d) : tx.fillText(s.word[i], -w / 2, g.fs * .3); tx.restore(); }
+    else TH ? TH.letter(tx, s.word[i], g.fs, x, y, k, i, d) : tx.fillText(s.word[i], x, y);
   }
+  if (TH) { tx.globalAlpha = 1; TH.over(tx, {word:s.word, k, fs:g.fs, y:g.y + wy, xs:g.off.map(o => g.x + o + (k ? dx : 0) + wx), show, d, W, H, M, lead, clear:mk && mk.ok ? (c, w, h) => { c.save(); c.scale(w / W, h / H); put(mk, 1, zoom, s.fx, c); c.restore(); } : null}); }
   if (mk && mk.ok) { tx.globalAlpha = 1; tx.globalCompositeOperation = 'destination-out'; put(mk, 1, zoom, s.fx, tx); }
   tx.restore(); tx.globalAlpha = 1; tx.globalCompositeOperation = 'source-over';
   ctx.drawImage(tc, 0, Y0, W, bh, 0, Y0, W, bh);
@@ -160,7 +165,7 @@ function draw(now){
   const moving = FINE && lean(), to = where(); if (cur < 0 || reduced() || Math.abs(to - cur) > 1.6) cur = to;
   cur += (to - cur) * ease(.13);
   const k = Math.min(SC.length - 1, Math.floor(cur)), t = cur - k;
-  ctx.fillStyle = '#050404'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = TH && TH.sky || '#050404'; ctx.fillRect(0, 0, W, H);
   /* the next picture dissolves in as the words change places */
   const vh = innerHeight / SC[k].el.offsetHeight, end = 1 - vh, last = k === SC.length - 1, inn = last ? 0 : clamp((t - end - vh * .2) / (vh * .55));
   const own = clamp(t / Math.max(.2, last ? 1 : end + vh * .4));
@@ -180,9 +185,9 @@ SC.forEach(s => io.observe(s.el.querySelector('.cta')));
 const nearby = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('near', e.isIntersecting)));   // what cannot be seen does not move
 SC.forEach(s => nearby.observe(s.el));
 let loaded = false;
-function load(){ if (loaded) return; loaded = true; img(SC[0].a); mask('hero', 0); if (reduced()) { SC.forEach(s => s.m ? mask(s.m) : mask(s.seq, s.n - 1)); return; }
-  for (let i = 0; i < N.hero; i++) { seq('hero', i); mask('hero', i); }
-  setTimeout(() => { SC.forEach(s => { if (s.still) img(s.still), mask(s.m); else img(s.b), img(s.a); }); for (let i = 0; i < N.fall; i++) { seq('fall', i); mask('fall', i); } }, 900); }
+function load(){ if (loaded) return; loaded = true; const S0 = SC[0], F = SC.find(s => s.seq === 'fall'); img(S0.a); mask(S0.seq, 0); if (reduced()) { SC.forEach(s => s.m ? mask(s.m) : mask(s.seq, s.n - 1)); return; }
+  for (let i = 0; i < S0.n; i++) { seq(S0.seq, i); mask(S0.seq, i); }
+  setTimeout(() => { SC.forEach(s => { if (s.still) img(s.still), mask(s.m); else img(s.b), img(s.a); }); if (F) for (let i = 0; i < N.fall; i++) { seq('fall', i); mask('fall', i); } }, 900); }
 const vis = new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (!seen) kick(); if (seen) { SX = side(); top0(); size(); load(); if (!intro && !document.getElementById('ld')) intro = performance.now(); kick(); } }, {rootMargin:'100px'});
 /* the film starts at the very top of the window, under the header */
 function top0(){ const h = document.querySelector('header.top'), w = document.querySelector('.wrap'); film.style.setProperty('--ftop', Math.round(film.parentNode.getBoundingClientRect().top - w.getBoundingClientRect().top) + 'px'); }
@@ -236,7 +241,7 @@ void main(){vec4 q=texture2D(N,u);vec2 v=u*B;float a=texture2D(M,u).a,geo=q.b*1.
  vec3 st=vec3(.105,.090,.078)*(.55+.75*gr)*(.32+1.25*df)*(.86+.14*pit)+vec3(.10,.075,.055)*pow(1.-n.z,2.)*max(0.,-n.y+.15);
  float y=(v.y-${PAD}.)/${VH},k=mix(w.x,w.y,clamp(y,0.,1.));                             // on the way to its place it takes on the colours of the word there
  vec3 wd=k<.55?mix(vec3(.886,.784,.635),vec3(.725,.525,.329),k/.55):mix(vec3(.725,.525,.329),vec3(.416,.251,.133),(k-.55)/.45);
- vec3 go=mix(vec3(.965,.937,.878),wd,g);                                          // the logo's own cream, flat
+ vec3 go=mix(mix(vec3(.965,.937,.878),vec3(.70,.045,.065),${TH ? '1.' : '0.'}*smoothstep(-.09,.09,sin((v.x+v.y)*.46))),wd,g);                                          // the logo's own cream, flat
  float m=smoothstep(0.,.012,e),hot=exp(-max(e,0.)*13.)*m,rim=exp(-abs(e)*62.),on=smoothstep(0.,.03,p);
  float ve=smoothstep(.055,0.,abs(fb(v*.85+5.)-.47))*exp(min(e,0.)*20.)*(1.-m);      // threads running ahead of the front
  float lit=exp(min(e,0.)*7.)*(1.-m);
@@ -279,7 +284,7 @@ if (ld) {
   let first = false; try { first = !localStorage.getItem('ch.ld'); localStorage.setItem('ch.ld', '1'); } catch(e){}     // the very first time, nothing skips it
   (function tick(now){
     if (done) return; const dt = now - last; if (dt > 250) t0 += dt - 16; last = now;     // a tab opened in the background, or a page still busy: the effect waits, it is not skipped
-    let n = 1, of = 1; if (home) { n = 0; of = N.hero; for (let k = 0; k < N.hero; k++) if (seq('hero', k).ok) n++; } else if (document.readyState !== 'complete') n = .8;
+    let n = 1, of = 1; if (home) { n = 0; of = SC[0].n; for (let k = 0; k < of; k++) if (seq(SC[0].seq, k).ok) n++; } else if (document.readyState !== 'complete') n = .8;
     const el = now - t0, q = Math.min(Math.max(n / of, clamp((el - 3400) / 1200)), clamp((el - TOUCH) / (MIN - TOUCH))); shown += (q - shown) * (1 - Math.pow(.84, Math.min(250, dt || 16) / 16.7));     // pictures still on their way after 3.4 s: the letter fills all the same
     if (q >= 1 && shown > .985) shown = 1;
     if (shown >= 1 && !held) held = now;
@@ -326,7 +331,7 @@ if (FINE) {
   }, {passive:false});
   addEventListener('keydown', () => { if (r) { cancelAnimationFrame(r); r = 0; } }); addEventListener('pointerdown', () => { if (r) { cancelAnimationFrame(r); r = 0; } });
 }
-window.CINE = {redraw:kick, POP, pop, letters:() => LET, get q(){ return Q; }, fall(c){
+window.CINE = {redraw:kick, dress, POP, pop, seen:() => seen && onFilm, letters:() => LET, get q(){ return Q; }, fall(c){
   c.width = 960; c.height = 540; const x = c.getContext('2d'), n = N.fall; let t0 = 0;
   for (let i = 0; i < n; i++) seq('fall', i);
   if (reduced()) { const e = seq('fall', n - 1), go = () => x.drawImage(e, 0, 0, 960, 540); e.ok ? go() : e.addEventListener('load', go); return; }
@@ -335,4 +340,5 @@ window.CINE = {redraw:kick, POP, pop, letters:() => LET, get q(){ return Q; }, f
     if (i.ok) x.drawImage(i, 0, 0, 960, 540); if (j.ok) { x.globalAlpha = f % 1; x.drawImage(j, 0, 0, 960, 540); x.globalAlpha = 1; }
     if (f < n - 1) requestAnimationFrame(step); })(performance.now());
 }};
+if (TH) TH.start();
 })();
