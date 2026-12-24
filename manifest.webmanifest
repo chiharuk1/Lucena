@@ -1,7 +1,7 @@
 {
   "name": "Lucena Chess",
   "short_name": "Lucena",
-  "description": "Your move, blunder your queen in peace. Fully asbestos free.",
+  "description": "Your move.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
