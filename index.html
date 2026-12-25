@@ -332,7 +332,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb{border-color:var(--blue);b
 .opppick .lbl2{margin:0}
 .oppg h4{margin:16px 0 9px;font-size:13px;letter-spacing:0;color:var(--muted);font-weight:600}
 .oppg:first-child h4{margin-top:4px}
-.oppcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:12px 10px}
+.oppcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:12px 9px}
 .oppcard{display:grid;place-items:center;aspect-ratio:1;min-width:0;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}
 .oppcard .bav{width:100%;height:auto;aspect-ratio:1;max-width:72px;transition:transform .18s cubic-bezier(.3,1.5,.5,1)}
 .oppcard:hover .bav{transform:scale(1.08)}
@@ -357,7 +357,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb{border-color:var(--blue);b
 #play-panel.picking .opppick{display:flex;flex-direction:column;overflow:hidden}
 #play-panel.picking #opp-grid{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:10px 8px 24px}
 @media (max-height:620px){#play-panel.picking .opppick{display:block;overflow-y:auto}#play-panel.picking #opp-grid{overflow:visible}}
-@media (max-width:420px){.ohero{grid-template-columns:84px minmax(0,1fr)}.oh-av{width:84px;height:84px}}
+@media (max-width:420px){.ohero{grid-template-columns:84px minmax(0,1fr)}.ohero:has(.fig){grid-template-columns:116px minmax(0,1fr)!important}.oh-av{width:84px;height:84px}}
 @media (prefers-reduced-motion:reduce){.oh-av.talk i{animation:none;box-shadow:0 0 0 5px color-mix(in srgb,var(--bc,#C98F5C) 60%,transparent)}.oppcard .bav{transition:none}.oppcard:hover .bav{transform:none}}
 .oppnote{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.45}
 .sflevel{display:flex;flex-direction:column;gap:10px}
@@ -366,14 +366,17 @@ input[type=range]:focus-visible::-webkit-slider-thumb{border-color:var(--blue);b
 .chatlog .empty{color:var(--muted);font-size:15px}
 .cmsg{display:flex;gap:8px;align-items:flex-start}
 .bav.sm{width:30px;height:30px;flex:none}
-.bph{position:relative;display:inline-block;border-radius:50%}
-.bph>svg,.bph>img{position:absolute;left:0;top:0;width:100%;height:100%}
-.bph>img{border-radius:50%;object-fit:cover;background:var(--surface2);box-shadow:0 0 0 2px var(--bc)}
-.bph>.bmark{left:auto;top:auto;right:-3%;bottom:-3%;width:38%;height:38%}
-.photocred{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.45}
-.photocred summary{cursor:pointer;width:max-content;max-width:100%}
-.photocred ul{margin:6px 0 0;padding-left:18px}
-.photocred a{color:inherit}
+.ath{position:relative;display:inline-block;border-radius:50%}
+.ath>svg{position:absolute;left:0;top:0;width:100%;height:100%}
+.ath>.af{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 2px var(--bc)}
+.ath-ok .ath>.af{background:url(img/ath/faces.webp) calc(var(--f,0)*100%/7) calc(var(--r)*100%/11)/800% 1200% no-repeat,radial-gradient(circle at 50% 28%,color-mix(in srgb,var(--bc) 45%,#fff),color-mix(in srgb,var(--bc) 78%,#0b0f14))}
+.ath>.bmark{left:auto;top:auto;right:-3%;bottom:-3%;width:38%;height:38%}
+.oh-av.fig{width:auto;height:auto;aspect-ratio:4/5;display:grid;place-items:center;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 34%,color-mix(in srgb,var(--bc) 50%,#fff),color-mix(in srgb,var(--bc) 82%,#0b0f14))}
+.oh-av.fig .ath{width:74%;height:auto;aspect-ratio:1}
+.oh-av .fg{position:absolute;inset:0;background-size:800% 600%;background-repeat:no-repeat;visibility:hidden}
+.oh-av.on .fg{visibility:visible}.oh-av.on .ath{visibility:hidden}
+.oh-av.fig i{border-radius:inherit}.oh-av.fig.talk i{animation:none;box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--bc) 40%,#fff)}
+.ohero:has(.fig){grid-template-columns:148px minmax(0,1fr)}
 .cb{background:var(--surface);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:7px 12px;font-size:16px;line-height:1.4;min-width:0;overflow-wrap:anywhere}
 .cb .cm{display:block;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0}
 .chatmini{display:none;gap:8px;align-items:flex-start;margin-top:4px}
@@ -1255,7 +1258,6 @@ addEventListener("load",function(){setTimeout(function(){if(!w.on)end()},1000)})
 <script src="vx/go.js" charset="utf-8"></script>
 <script src="vx/ui.js" charset="utf-8"></script>
 <script src="bots.js" charset="utf-8"></script>
-<script src="botphotos.js" charset="utf-8"></script>
 <script src="philbots.js" charset="utf-8"></script>
 <script>COACHES.bots(window.LUCENA_BOTS);</script>
 <script>
@@ -2962,28 +2964,22 @@ const BOT_GROUPS = [['coach', 'Your coaches', 'They play at your level and talk 
 const MAT = {p:1, n:3, b:3, r:5, q:9, k:0};
 function matFor(G, color){ let s = 0; G.board().forEach(r => r.forEach(p => { if (p) s += (p.color === color ? 1 : -1) * MAT[p.type]; })); return s; }
 function lightHex(c){ const n = parseInt(String(c).slice(1), 16) || 0; return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) > 150; }
-const BOT_PHOTOS = window.LUCENA_BOT_PHOTOS || {};
-const botPhoto = b => { const p = BOT_PHOTOS[b.id]; return p && p.src ? p : null; };
+/* the rows of img/ath/faces.webp, in order (ft/athletes.js) */
+const ATH_IDS = ['verstappen', 'hamilton', 'russell', 'antonelli', 'piastri', 'albon', 'lebron', 'doncic', 'hachimura', 'sga', 'tatum', 'wembanyama'];
 function botAvatar(b, cls){
   if (b.group === 'coach') return `<span class="bav cobot ${cls || ''}" style="--bc:${esc(b.color)}" aria-hidden="true"><img src="coach/${b.face}-calm-f.webp" alt="" decoding="async"></span>`;
   const pa = b.group === 'phil' && window.philAvatar && philAvatar(b, cls); if (pa) return pa;
-  const ink = lightHex(b.color) ? '#111' : '#fff', ph = botPhoto(b);
+  const ink = lightHex(b.color) ? '#111' : '#fff', row = ATH_IDS.indexOf(b.id);
   const checker = `<rect width="14" height="14" rx="2" fill="#fff" stroke="#111" stroke-width=".8"/>${[0, 1, 2, 3].map(i => [0, 1, 2, 3].map(j => (i + j) % 2 ? '' : `<rect x="${1 + j * 3}" y="${1 + i * 3}" width="3" height="3" fill="#111"/>`).join('')).join('')}`;
   const ball = `<circle r="8" fill="#e8772e" stroke="#111" stroke-width="1"/><path d="M-8 0H8M0-8V8M-5.5-5.5Q-1.5 0-5.5 5.5M5.5-5.5Q1.5 0 5.5 5.5" fill="none" stroke="#111" stroke-width="1"/>`;
   const mono = esc(b.monogram || b.short.slice(0, 2));
   const face = `<circle cx="24" cy="24" r="23" fill="${esc(b.color)}"/><text x="${b.group === 'f1' ? 21 : 22}" y="28.5" text-anchor="middle" font-size="${mono.length > 2 ? 12 : 15}" font-weight="700" fill="${ink}" font-family="Hanken Grotesk,system-ui,sans-serif">${mono}</text>`;
-  if (!ph) return `<svg class="bav ${cls || ''}" viewBox="0 0 48 48" aria-hidden="true">${face}${b.group === 'f1' ? `<g transform="translate(31 31)">${checker}</g>` : `<g transform="translate(38 38)">${ball}</g>`}</svg>`;
-  /* photo over the initials; if the image fails to load, the initials show through */
+  if (row < 0) return `<svg class="bav ${cls || ''}" viewBox="0 0 48 48" aria-hidden="true">${face}${b.group === 'f1' ? `<g transform="translate(31 31)">${checker}</g>` : `<g transform="translate(38 38)">${ball}</g>`}</svg>`;
+  if (window.ATHLETES) ATHLETES.need();
+  /* the face goes over the initials, which stay until the picture is there */
   const mark = b.group === 'f1' ? `<svg class="bmark" viewBox="-1 -1 16 16">${checker}</svg>` : `<svg class="bmark" viewBox="-9 -9 18 18">${ball}</svg>`;
-  return `<span class="bav bph ${cls || ''}" style="--bc:${esc(b.color)}" aria-hidden="true"><svg viewBox="0 0 48 48">${face}</svg><img src="${esc(ph.src)}" alt="" decoding="async">${mark}</span>`;
+  return `<span class="bav ath ${cls || ''}" style="--bc:${esc(b.color)};--r:${row}" data-ath="${b.id}" aria-hidden="true"><svg viewBox="0 0 48 48">${face}</svg><span class="af"></span>${mark}</span>`;
 }
-document.addEventListener('error', e => { if (e.target.tagName === 'IMG' && e.target.parentNode && e.target.parentNode.classList && e.target.parentNode.classList.contains('bph')) e.target.remove(); }, true);
-function photoCredits(){
-  const L = BOTS.filter(botPhoto);
-  if (!L.length) return '';
-  return `<ul>${L.map(b => `<li>${esc(b.name)}: ${photoCredit(botPhoto(b))}</li>`).join('')}</ul>`;   // the Info page (ft/info.js)
-}
-const photoCredit = p => `${p.title ? `"${esc(p.title)}", ` : ''}photo by ${esc(p.author || 'unknown')}${p.license ? `, ${p.licenseUrl ? `<a href="${esc(p.licenseUrl)}" target="_blank" rel="noopener">${esc(p.license)}</a>` : esc(p.license)}` : ''}${p.source ? `, via <a href="${esc(p.source)}" target="_blank" rel="noopener">${esc(p.via || 'Wikimedia Commons')}</a>` : ''}${p.changes ? `. ${esc(p.changes)}` : ''}.`;
 const SF_AV = '<svg class="bav" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22.5" fill="#E9DDCB" stroke="#C98F5C" stroke-width="2.5"/><text x="24" y="29.5" text-anchor="middle" font-size="16" font-weight="900" fill="#06332D" font-family="Hanken Grotesk,system-ui,sans-serif">SF</text></svg>';
 function renderOpp(){
   const box = $('opp'); box.hidden = !!PL.variant;
@@ -2994,7 +2990,7 @@ function renderOpp(){
   $('opp-cur').innerHTML = `${open ? '<div class="oc-t">Choose an opponent</div>' : `${b ? botAvatar(b) : SF_AV}<div class="oc-t"><div class="oc-n">${b ? esc(b.name) : 'Stockfish'}<span class="elo">${b ? b.rating : PL.elo}</span></div><div class="oc-d">${b ? esc(b.tagline) : 'The engine. Set any level from beginner to grandmaster.'}</div></div>`}<button class="btn" type="button" id="opp-change" aria-expanded="${open}" aria-controls="opp-pick">${open ? 'Close' : 'Change'}</button>`;
 }
 /* the picker: rows of faces; the one you click steps forward, says a line (voice/bots, or a coach's own recordings) and can be played */
-const BOT_SAY = {verstappen:"Hi, I'm Max. I don't do small talk, so let's just race to your king.", hamilton:"Hey, I'm Lewis. Take your time, keep it clean, and let's have a good one.", russell:"Right, I'm George. I've got a plan, a backup plan, and a spreadsheet for both.", antonelli:"Ciao, I'm Kimi. I'm still learning this, so please go easy on me for the first ten moves.", piastri:"Hi, I'm Oscar. I'm told this gets exciting at some point. I'll let you know.", albon:"Hey, I'm Alex. I might lose a few pieces, but I promise to be nice about it.", lebron:"What's up, I'm LeBron. I see the whole floor, and I can see your queen from here.", doncic:"Hey, I'm Luka. If I make a crazy move and it works, I meant to do it.", hachimura:"Hi, I'm Rui. I'm pretty quiet, so keep an eye on what my knights are doing.", sga:"I'm Shai. I learned the rules this morning, but the outfit is perfect.", socrates:"Hello, my friend. Before we begin, may I ask you one small question? What is a good move?", aristotle:"Good day. I am Aristotle. Put your pieces where they belong, and the rest will follow.", nietzsche:"I am Nietzsche. Your king looks comfortable. Let us do something about that."};
+const BOT_SAY = {verstappen:"Hi, I'm Max. I don't do small talk, so let's just race to your king.", hamilton:"Hey, I'm Lewis. Take your time, keep it clean, and let's have a good one.", russell:"Right, I'm George. I've got a plan, a backup plan, and a spreadsheet for both.", antonelli:"Ciao, I'm Kimi. I'm still learning this, so please go easy on me for the first ten moves.", piastri:"Hi, I'm Oscar. I'm told this gets exciting at some point. I'll let you know.", albon:"Hey, I'm Alex. I might lose a few pieces, but I promise to be nice about it.", lebron:"What's up, I'm LeBron. I see the whole floor, and I can see your queen from here.", doncic:"Hey, I'm Luka. If I make a crazy move and it works, I meant to do it.", hachimura:"Hi, I'm Rui. I'm pretty quiet, so keep an eye on what my knights are doing.", sga:"I'm Shai. I learned the rules this morning, but the outfit is perfect.", tatum:"Hey, I'm Jayson. I put the work in early, so the late moves feel easy.", wembanyama:"Hi, I'm Victor. I like chess. It's the one place where nobody asks how tall I am.", socrates:"Hello, my friend. Before we begin, may I ask you one small question? What is a good move?", aristotle:"Good day. I am Aristotle. Put your pieces where they belong, and the rest will follow.", nietzsche:"I am Nietzsche. Your king looks comfortable. Let us do something about that."};
 const COACH_SAY = {cat:0, raccoon:1, monkey:1, penguin:0, crow:0};
 let oppSel = 'sf';
 function renderOppGrid(){
@@ -3006,13 +3002,14 @@ function renderOppGrid(){
   oppHero(false);
 }
 function oppHero(talk){
-  const b = BOT(oppSel), ph = b && botPhoto(b), real = b && (b.group === 'f1' || b.group === 'nba'), co = b && b.group === 'coach' && COACHES.list.find(c => c.id === b.face);
+  const b = BOT(oppSel), ath = b && ATH_IDS.includes(b.id), real = b && (b.group === 'f1' || b.group === 'nba'), co = b && b.group === 'coach' && COACHES.list.find(c => c.id === b.face);
   const line = !b ? '' : co ? co.lines.hello[COACH_SAY[co.id]] : BOT_SAY[b.id] || b.lines.greet[0];
   $('opp-grid').querySelectorAll('[data-opp]').forEach(x => x.setAttribute('aria-pressed', x.dataset.opp === oppSel));
-  $('opp-hero').innerHTML = `<div class="oh-av" style="--bc:${b ? esc(b.color) : '#C98F5C'}">${b ? botAvatar(b) : SF_AV}<i></i></div>
+  $('opp-hero').innerHTML = `<div class="oh-av${ath ? ' fig' : ''}" style="--bc:${b ? esc(b.color) : '#C98F5C'}">${b ? botAvatar(b) : SF_AV}${ath ? '<span class="fg"></span>' : ''}<i></i></div>
     <p class="oh-say" aria-live="polite">${line ? line.split(' ').map(w => `<span>${esc(w)}</span>`).join(' ') : 'I don\'t talk much. I just calculate.'}</p>
-    <div class="oh-t"><b>${b ? esc(b.name) : 'Stockfish'}</b><span class="r">${b ? b.rating : 'Any level'}</span><p>${b ? esc(co ? 'Plays at your level and talks you through your moves. These games aren\'t rated.' : b.bio + (/[.!?]$/.test(b.bio) ? '' : '.')) : 'The engine. Set it anywhere from beginner to grandmaster.'}</p>${real || (b && b.group === 'phil') ? `<small>Fan-made character. ${ph ? 'Picture: ' + photoCredit(ph) + ' ' : ''}<button type="button" class="linkbtn" data-go="info" data-info="bots">About the bots</button></small>` : ''}</div>
+    <div class="oh-t"><b>${b ? esc(b.name) : 'Stockfish'}</b><span class="r">${b ? b.rating : 'Any level'}</span><p>${b ? esc(co ? 'Plays at your level and talks you through your moves. These games aren\'t rated.' : b.bio + (/[.!?]$/.test(b.bio) ? '' : '.')) : 'The engine. Set it anywhere from beginner to grandmaster.'}</p>${real || (b && b.group === 'phil') ? `<small>Fan-made character. <button type="button" class="linkbtn" data-go="info" data-info="bots">About the bots</button></small>` : ''}</div>
     <button type="button" class="btn primary" data-oppgo>Play ${b ? esc(b.short) : 'Stockfish'}</button>`;
+  if (ath && window.ATHLETES) ATHLETES.hero($('opp-hero').querySelector('.fig'), b.id);
   if (!talk) return;
   if (window.VOICE) VOICE.stop();
   if (!line || !window.VOICE || !VOICE.on) return;
@@ -3049,12 +3046,12 @@ function botLine(cat, ctx){
   const i = pickOne(idx); used[c + ':' + i] = 1;
   return pool[i].replace(/\{san\}/g, ctx.san || '').replace(/\{piece\}/g, ctx.piece || '').replace(/\{captured\}/g, ctx.captured || '');
 }
-function chatPush(text, meta){
+function chatPush(text, meta, cat){
   if (!text) return;
   PL.chat = (PL.chat || []).concat({t:text, m:meta || ''}).slice(-80);
   $('chat-sr').textContent = `${oppShort()}: ${text}`;
   renderChat();
-  { const b = curBot(); if (b && b.group === 'coach') LX.emit('chat:say', {id:b.face, text}); }
+  { const b = curBot(); if (b) LX.emit('chat:say', {id:b.group === 'coach' ? b.face : b.id, text, cat}); }
 }
 function renderChat(){
   const b = curBot(), log = PL.chat || [];
@@ -3074,12 +3071,12 @@ function botReact(m, side){
   cat = cat ? `${side}_${cat}` : null;
   if (!cat) { const d = matFor(PL.G, PL.user === 'w' ? 'b' : 'w'); cat = d >= 3 && Math.random() < .35 ? 'bot_ahead' : d <= -3 && Math.random() < .35 ? 'bot_behind' : `${side}_move`; }
   const n = PL.G.history().length, num = Math.ceil(n / 2);
-  chatPush(botLine(cat, {san:m.san, piece:NAMES[m.piece], captured:m.captured ? NAMES[m.captured] : ''}), `${side === 'user' ? 'You' : curBot().short} played ${num}${m.color === 'b' ? '...' : '.'} ${m.san}`);
+  chatPush(botLine(cat, {san:m.san, piece:NAMES[m.piece], captured:m.captured ? NAMES[m.captured] : ''}), `${side === 'user' ? 'You' : curBot().short} played ${num}${m.color === 'b' ? '...' : '.'} ${m.san}`, cat);
 }
 function botEnd(res){
   if (!curBot() || PL.endSaid) return;
   PL.endSaid = true;
-  chatPush(botLine(PL.resigned ? 'resign' : res === 'win' ? 'loss' : res === 'loss' ? 'win' : 'draw'), '');
+  { const c = PL.resigned ? 'resign' : res === 'win' ? 'loss' : res === 'loss' ? 'win' : 'draw'; chatPush(botLine(c), '', c); }
 }
 function eloDesc(e){ return e < 1000 ? 'Beginner' : e < 1400 ? 'Casual player' : e < 1800 ? 'Club player' : e < 2200 ? 'Strong club player' : e < 2500 ? 'Master' : 'Grandmaster'; }
 async function engineMove(fen, elo){
@@ -3270,7 +3267,7 @@ function newGame(){
   $('play-coach').hidden = true;
   PL.chat = []; PL.used = {}; PL.endSaid = false; PL.gid = newGid(); PL.logged = false; PL.t0 = Date.now();
   enterPlay();
-  if (curBot()) chatPush(botLine('greet'), '');
+  if (curBot()) chatPush(botLine('greet'), '', 'greet');
   savePlay();
   LX.emit('game:start', {gid:PL.gid, mode:PL.variant ? 'var' : 'play', bot:PL.bot || null, elo:PL.elo, user:PL.user});
   if (PL.user === 'w') playStatus(curBot() ? `Your move. You have White against ${curBot().name}.` : 'Your move. You have White.'); else engineTurn();
@@ -3974,6 +3971,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <script src="ft/daily.js" charset="utf-8"></script>
 <script src="ft/jigsaw.js" charset="utf-8"></script>
 <script src="ft/history.js" charset="utf-8"></script>
+<script src="ft/athletes.js" charset="utf-8"></script>
 <script src="ft/phil.js" charset="utf-8"></script>
 <script src="ft/extra.js" charset="utf-8"></script>
 <script src="ft/hub.js" charset="utf-8"></script>

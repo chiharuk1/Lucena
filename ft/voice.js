@@ -15,7 +15,7 @@ const sound = () => !!window.SND && SND.pack() !== 'off' && SND.vol() > 0;
 
 /* ---------- recordings ---------- */
 const IX = {}, BUF = new Map();
-const REV = '?v=c2ca59dd';   // filled in by tools/build-pages.py, so a browser never pairs an old recording with new times
+const REV = '?v=cdc4dd74';   // filled in by tools/build-pages.py, so a browser never pairs an old recording with new times
 const index = id => IX[id] || (IX[id] = fetch(`voice/${id}.json${REV}`).then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => {
   const L = []; for (const g in j) if (Array.isArray(j[g])) j[g].forEach(x => L.push({g, t:x.t, a:x.a, b:x.b, w:x.w || []}));
   L.sort((p, q) => q.t.length - p.t.length); return {L, M:j.moves || {}, P:j.pack || {}};
