@@ -146,7 +146,7 @@ const move = e => { if (mx != null && e.pointerType !== 'touch') gust = Math.max
 const home = () => { const on = !!X && typeof mode !== 'undefined' && mode === 'home'; root.classList.toggle('xm', on); if (cv) cv.hidden = !on; if (on) { slAt = slAt || performance.now() + 6500; bottom = 0; go(); } };
 function start(){
   root.classList.add('xm'); const f = document.querySelector('.film'); popOn();
-  const p = document.createElement('p'); p.className = 'xm-say'; p.innerHTML = '<b>Merry Christmas</b><span>Press a letter to open it</span>'; const c = document.querySelector('#hero-say .cta'); if (c) c.before(p); X.say = p;
+  const p = document.createElement('p'); p.className = 'xm-say'; p.innerHTML = '<b>Merry Christmas</b>'; const c = document.querySelector('#hero-say .cta'); if (c) c.before(p); X.say = p;
   document.querySelectorAll('.film .pb-m>span,.film .pb.mate .pb-t').forEach(e => { const h = document.createElement('i'); h.className = 'xm-hat'; e.appendChild(h); });
   if (!calm()) { cv = document.createElement('canvas'); cv.id = 'xm-cv'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv); cx = cv.getContext('2d'); size(); addEventListener('resize', size); document.addEventListener('visibilitychange', go); addEventListener('pointermove', move, {passive:true}); if (f) f.addEventListener('click', hit, true); }
   const list = document.querySelector('#home .quick'); if (list && 'IntersectionObserver' in window) new IntersectionObserver(es => root.classList.toggle('xm-list', es[es.length - 1].isIntersecting)).observe(list);   // what cannot be seen does not blink
