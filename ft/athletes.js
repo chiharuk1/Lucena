@@ -1,12 +1,12 @@
-/* The athletes: figures modelled and animated for this site, so there are no photos of anyone.
-   img/ath/faces.webp has a row for each of ATH_IDS (index.html) with 8 faces: calm, half blink, blink, three talking mouths, smile, wow.
-   img/ath/<id>.webp has 24 frames of their move and the same 24 while talking, and is fetched only when that athlete is picked.
+/* The athletes: anime characters drawn and animated for this site, so there are no photos of anyone.
+   img/ath/v2-faces.webp has a row for each of ATH_IDS (index.html) with 8 faces: calm, half blink, blink, three talking mouths, smile, wow.
+   img/ath/v2-<id>.webp has 32 frames of their move and the same 32 while talking, and is fetched only when that athlete is picked.
    Nothing repaints unless a face really changes: one blink a second at most, a mouth only while its line is being said. */
 (() => {
 const still = matchMedia('(prefers-reduced-motion: reduce)'), W = ms => new Promise(r => setTimeout(r, ms));
 const face = (el, f) => el.style.setProperty('--f', f), seen = el => { const r = el.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
 const shown = id => [...document.querySelectorAll(id ? `.ath[data-ath="${id}"]` : '.ath')].filter(seen);
-let asked = false; const need = () => { if (asked) return; asked = true; const im = new Image(); im.onload = () => document.documentElement.classList.add('ath-ok'); im.src = 'img/ath/faces.webp'; };
+let asked = false; const need = () => { if (asked) return; asked = true; const im = new Image(); im.onload = () => document.documentElement.classList.add('ath-ok'); im.src = 'img/ath/v2-faces.webp'; };
 if (document.querySelector('.ath')) need();   // later ones ask through botAvatar
 
 /* blinking, one of them at a time */
@@ -41,16 +41,16 @@ LX.on('chat:say', d => { if (d && ATH_IDS.includes(d.id)) react(d.id, d.text, d.
 let timer = 0;
 function hero(box, id){
   clearInterval(timer); const fg = box && box.querySelector('.fg'); if (!fg) return;
-  const im = new Image(); im.src = `img/ath/${id}.webp`;
+  const im = new Image(); im.src = `img/ath/v2-${id}.webp`;
   im.decode().then(() => {
     if (!fg.isConnected) return;
-    fg.style.backgroundImage = `url(img/ath/${id}.webp)`; box.classList.add('on');
+    fg.style.backgroundImage = `url(img/ath/v2-${id}.webp)`; box.classList.add('on');
     let k = 0; const step = () => {
       if (!fg.isConnected) return clearInterval(timer);
       if (document.hidden || !seen(fg)) return;
-      const f = k++ % 24 + (box.classList.contains('talk') ? 24 : 0); fg.style.backgroundPosition = `${f % 8 / 7 * 100}% ${(f >> 3) / 5 * 100}%`;
+      const f = k++ % 32 + (box.classList.contains('talk') ? 32 : 0); fg.style.backgroundPosition = `${f % 8 / 7 * 100}% ${(f >> 3) / 7 * 100}%`;
     };
-    step(); if (!still.matches) { clearInterval(timer); timer = setInterval(step, 84); }
+    step(); if (!still.matches) { clearInterval(timer); timer = setInterval(step, 70); }
   }).catch(() => {});   // the face stays when the big picture can't be loaded
 }
 window.ATHLETES = {hero, react, need};

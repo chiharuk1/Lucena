@@ -357,7 +357,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb{border-color:var(--blue);b
 #play-panel.picking .opppick{display:flex;flex-direction:column;overflow:hidden}
 #play-panel.picking #opp-grid{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:10px 8px 24px}
 @media (max-height:620px){#play-panel.picking .opppick{display:block;overflow-y:auto}#play-panel.picking #opp-grid{overflow:visible}}
-@media (max-width:420px){.ohero{grid-template-columns:84px minmax(0,1fr)}.ohero:has(.fig){grid-template-columns:116px minmax(0,1fr)!important}.oh-av{width:84px;height:84px}}
+@media (max-width:420px){.ohero{grid-template-columns:84px minmax(0,1fr)}.ohero:has(.fig){grid-template-columns:126px minmax(0,1fr)!important}.oh-av{width:84px;height:84px}}
 @media (prefers-reduced-motion:reduce){.oh-av.talk i{animation:none;box-shadow:0 0 0 5px color-mix(in srgb,var(--bc,#C98F5C) 60%,transparent)}.oppcard .bav{transition:none}.oppcard:hover .bav{transform:none}}
 .oppnote{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.45}
 .sflevel{display:flex;flex-direction:column;gap:10px}
@@ -369,14 +369,14 @@ input[type=range]:focus-visible::-webkit-slider-thumb{border-color:var(--blue);b
 .ath{position:relative;display:inline-block;border-radius:50%}
 .ath>svg{position:absolute;left:0;top:0;width:100%;height:100%}
 .ath>.af{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 2px var(--bc)}
-.ath-ok .ath>.af{background:url(img/ath/faces.webp) calc(var(--f,0)*100%/7) calc(var(--r)*100%/11)/800% 1200% no-repeat,radial-gradient(circle at 50% 28%,color-mix(in srgb,var(--bc) 45%,#fff),color-mix(in srgb,var(--bc) 78%,#0b0f14))}
+.ath-ok .ath>.af{background:url(img/ath/v2-faces.webp) calc(var(--f,0)*100%/7) calc(var(--r)*100%/11)/800% 1200% no-repeat,radial-gradient(circle at 50% 28%,color-mix(in srgb,var(--bc) 45%,#fff),color-mix(in srgb,var(--bc) 78%,#0b0f14))}
 .ath>.bmark{left:auto;top:auto;right:-3%;bottom:-3%;width:38%;height:38%}
-.oh-av.fig{width:auto;height:auto;aspect-ratio:4/5;display:grid;place-items:center;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 34%,color-mix(in srgb,var(--bc) 50%,#fff),color-mix(in srgb,var(--bc) 82%,#0b0f14))}
+.oh-av.fig{width:auto;height:auto;aspect-ratio:4/5;display:grid;place-items:center;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 50% 34%,color-mix(in srgb,var(--bc) 50%,#fff) 22%,transparent 68%),repeating-conic-gradient(from 2deg at 50% 34%,rgb(255 255 255/.24) 0 2.5deg,transparent 2.5deg 9deg),radial-gradient(circle at 50% 34%,color-mix(in srgb,var(--bc) 50%,#fff),color-mix(in srgb,var(--bc) 82%,#0b0f14))}
 .oh-av.fig .ath{width:74%;height:auto;aspect-ratio:1}
-.oh-av .fg{position:absolute;inset:0;background-size:800% 600%;background-repeat:no-repeat;visibility:hidden}
+.oh-av .fg{position:absolute;inset:0;background-size:800% 800%;background-repeat:no-repeat;visibility:hidden}
 .oh-av.on .fg{visibility:visible}.oh-av.on .ath{visibility:hidden}
 .oh-av.fig i{border-radius:inherit}.oh-av.fig.talk i{animation:none;box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--bc) 40%,#fff)}
-.ohero:has(.fig){grid-template-columns:148px minmax(0,1fr)}
+.ohero:has(.fig){grid-template-columns:160px minmax(0,1fr)}
 .cb{background:var(--surface);border:1px solid var(--line);border-radius:4px 16px 16px 16px;padding:7px 12px;font-size:16px;line-height:1.4;min-width:0;overflow-wrap:anywhere}
 .cb .cm{display:block;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0}
 .chatmini{display:none;gap:8px;align-items:flex-start;margin-top:4px}
@@ -2964,7 +2964,7 @@ const BOT_GROUPS = [['coach', 'Your coaches', 'They play at your level and talk 
 const MAT = {p:1, n:3, b:3, r:5, q:9, k:0};
 function matFor(G, color){ let s = 0; G.board().forEach(r => r.forEach(p => { if (p) s += (p.color === color ? 1 : -1) * MAT[p.type]; })); return s; }
 function lightHex(c){ const n = parseInt(String(c).slice(1), 16) || 0; return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) > 150; }
-/* the rows of img/ath/faces.webp, in order (ft/athletes.js) */
+/* the rows of img/ath/v2-faces.webp, in order (ft/athletes.js) */
 const ATH_IDS = ['verstappen', 'hamilton', 'russell', 'antonelli', 'piastri', 'albon', 'lebron', 'doncic', 'hachimura', 'sga', 'tatum', 'wembanyama'];
 function botAvatar(b, cls){
   if (b.group === 'coach') return `<span class="bav cobot ${cls || ''}" style="--bc:${esc(b.color)}" aria-hidden="true"><img src="coach/${b.face}-calm-f.webp" alt="" decoding="async"></span>`;
