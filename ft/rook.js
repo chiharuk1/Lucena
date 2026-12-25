@@ -6,6 +6,8 @@
    (SND.rook in ft/sound.js), timed to SND.ROOK_AT. A click, tap or key skips it; stepping to another move ends it. With
    reduced motion only a glow on the square and the title fade in and out. The ROOOOOOOOK badge (ft/achievements.js)
    counts these from 'review:done'.
+   More often than not the moment has a joke in it (VAR): the rook bounces like a rubber ball, lands as a giant and flattens
+   everyone, starts a dance, has the O's watching it, or forgets to come down.
    Everything goes through one camera (cam, proj): the board gets it as a CSS transform and the 3D pieces as numbers, so
    they stand exactly on their squares. Without WebGL, or with a piece set that is not chess pieces, the flat pieces
    stand up as cut-outs instead. */
@@ -38,8 +40,13 @@ function orbitAt(t){
 }
 /* the rook: up with a spring, a moment in the air while the O's stretch, then down hard on the K. 0 on the board, 1 at the top */
 const FALL = 150;
-function riseAt(t){
+const VAR = ['ball', 'giant', 'dance', 'eyes', 'late'], LATE = 720, BEAT = 230, HOPS = [[400, .7], [300, .42], [210, .22], [140, .1]];
+let seen = [];
+function vary(){ if (Math.random() < .3) return ''; const f = VAR.filter(v => !seen.includes(v)), v = f[Math.floor(Math.random() * f.length)]; seen = [v, ...seen].slice(0, 2); return v; }
+function riseAt(t, v){
   const h = THIT();
+  if (v === 'late' && t >= h - FALL) { const L = h + LATE; return t >= L ? 0 : t < L - 110 ? 1 + .03 * Math.sin(t / 45) : 1 - ((t - L + 110) / 110) ** 2; }
+  if (v === 'ball' && t >= h) { let q = t - h; for (const [d, z] of HOPS) { if (q < d) return z * 4 * (q / d) * (1 - q / d); q -= d; } return 0; }
   if (t < TM.rise0 || t >= h) return 0;
   if (t < TM.rise1) return backOut((t - TM.rise0) / (TM.rise1 - TM.rise0));
   const top = 1 + .05 * Math.sin((t - TM.rise1) / (h - FALL - TM.rise1) * Math.PI);
@@ -47,7 +54,7 @@ function riseAt(t){
 }
 const spinAt = t => eIO(c01((t - TM.rise0) / (THIT() - TM.rise0))) * Math.PI * 2;
 /* what is left of the hit: 1 as the rook lands, gone within a second */
-const hitAt = t => { const u = (t - THIT()) / 1000; return u < 0 || u > 1 ? 0 : (1 - u) ** 2; };
+const hitAt = (t, at = THIT()) => { const u = (t - at) / 1000; return u < 0 || u > 1 ? 0 : (1 - u) ** 2; };
 /* how far a piece d squares from the rook has grown out of the board; they sink back before the board is flat */
 const tallAt = (t, d) => t < TM.down0 ? backOut(c01((t - 60 - d * 26) / TM.grow)) : 1 - eIO(c01((t - TM.down0 - 40) / TM.sink));
 
@@ -83,23 +90,24 @@ function gl3(){
 function men(){ try { if (B.set && B.set !== 'classic') return null; const o = {}; for (const el of $('board').querySelectorAll('[data-sq]')) { const m = B.G.get(el.dataset.sq); if (!!m !== !!el.querySelector('.pc')) return null; if (m) o[el.dataset.sq] = m; } return o; } catch(e){ return null; } }
 
 /* ---------- one moment ---------- */
-function start(m){
+function start(m, v){
   const fr = $('frame'), bw = fr && fr.querySelector('.bwrap'), bd = $('board');
   if (!fr || !bw || !bd || !bd.querySelector(`[data-sq="${m.to}"]`)) return null;
   if (cur) finish(cur);
-  const calm = calmNow(), G = measure(fr, bw, bd);
-  const run = {m, fr, bw, bd, G, calm, t0:performance.now(), anims:[], rings:[], fired:{}, raf:0, done:false, skip:null, sprites:[], rook:null};
+  const calm = calmNow(), G = measure(fr, bw, bd); v = calm ? '' : v == null ? ROOOK.only == null ? vary() : ROOOK.only : v;
+  const run = {m, v, hitT:THIT() + (v === 'late' ? LATE : 0), fr, bw, bd, G, calm, t0:performance.now(), anims:[], rings:[], fired:{}, raf:0, done:false, skip:null, sprites:[], rook:null};
   const ov = run.ov = document.createElement('div');
   ov.className = 'rk-ov' + (calm ? ' calm' : ''); ov.setAttribute('aria-hidden', 'true');
   const word = ['R', ...'O'.repeat(OS), 'K', '!'];
   ov.innerHTML = `<div class="rk-rays"><i></i><b></b></div><div class="rk-fl"></div>`
-    + `<div class="rk-t">${word.map(ch => `<span class="rk-l${ch === 'O' ? ' o' : ''}">${ch}</span>`).join('')}</div>`;
+    + `<div class="rk-t">${word.map(ch => `<span class="rk-l${ch === 'O' ? ' o' : ''}">${ch}${ch === 'O' && v === 'eyes' ? '<i class="rk-ey"><b></b></i>' : ''}</span>`).join('')}</div>`;
   run.rays = ov.querySelector('.rk-rays'); run.flash = ov.querySelector('.rk-fl'); run.title = ov.querySelector('.rk-t');
   run.title.style.fontSize = Math.round(Math.max(26, Math.min(78, G.fw * .1))) + 'px';
   const wc = G.wcx, hc = G.wcy, sqs = [...bd.querySelectorAll('.sq')];
   const at = sq => { const r = sq.getBoundingClientRect(); return [r.left + r.width / 2 - wc, r.top + r.height / 2 - hc]; };
   const rsq = bd.querySelector(`[data-sq="${m.to}"]`), [rx, ry] = at(rsq);
   const set3 = calm ? null : men(), D3 = set3 && set3[m.to] ? gl3() : null;
+  if (!D3 && (v === 'giant' || v === 'dance')) run.v = '';
   if (D3) {
     run.gl = D3; run.men = [];
     for (const sq of sqs) { const k = set3[sq.dataset.sq]; if (!k) continue;
@@ -133,7 +141,7 @@ function start(m){
   if (!calm) { bd.dataset.rk = D3 ? 'gl' : '1'; bw.style.willChange = 'transform'; }
   cur = run;
   titleIn(run);
-  try { if (window.SND && SND.rook) SND.rook({word:an && an.word}); } catch(e){}
+  try { if (window.SND && SND.rook) SND.rook({word:an && an.word}); if (run.v) foley(run); } catch(e){}
   addEventListener('pointerdown', onSkip, true); addEventListener('keydown', onSkip, true); addEventListener('resize', onResize);
   if (calm) {
     run.anims.push(run.glow.animate([{opacity:0}, {opacity:1, offset:.1}, {opacity:1, offset:.85}, {opacity:0}], {duration:2600, fill:'forwards'}));
@@ -142,7 +150,7 @@ function start(m){
     pose(run, 0, 0, 0, 0);
     run.raf = requestAnimationFrame(loop);
   }
-  LX.emit('rook:moment', {sq:m.to, calm});
+  LX.emit('rook:moment', {sq:m.to, calm, joke:run.v});
   return run;
 }
 
@@ -155,7 +163,7 @@ function titleIn(run){
   }
   const sh = TSH(), k = TK(), step = (k - 80 - (sh + 80)) / OS;
   L.forEach((el, i) => {
-    const ch = el.textContent;
+    const ch = el.textContent[0];
     if (ch === 'R') add(el.animate([{opacity:0, transform:'translateY(-.45em) scale(1.7)'}, {opacity:1, transform:'none'}], {duration:200, delay:sh, fill:'both', easing:'cubic-bezier(.2,1.4,.4,1)'}));
     else if (ch === 'O') add(el.animate([{opacity:0, transform:'scale(.2,.3)'}, {opacity:1, transform:'scale(1.3,1.12)', offset:.6}, {opacity:1, transform:'none'}], {duration:220, delay:sh + 80 + (i - 1) * step, fill:'both', easing:'ease-out'}));
     else add(el.animate([{opacity:0, transform:'scale(3)'}, {opacity:1, transform:'scale(.88)', offset:.65}, {opacity:1, transform:'none'}], {duration:240, delay:ch === 'K' ? k : k + 50, fill:'both', easing:'cubic-bezier(.3,0,.2,1)'}));
@@ -175,7 +183,7 @@ function loop(){
     run.skip.k = 1 - u; e = run.skip.e * (1 - u); ph = run.skip.ph * (1 - u); r = run.skip.r * (1 - u);
   } else {
     if (t >= TM.end) return finish(run);
-    e = tiltAt(t); ph = orbitAt(t); r = riseAt(t);
+    e = tiltAt(t); ph = orbitAt(t); r = riseAt(t, run.v);
     events(run, t);
   }
   pose(run, t, e, ph, r);
@@ -183,10 +191,11 @@ function loop(){
 }
 
 function pose(run, t, e, ph, r){
-  const {G, bw, bd} = run, C = cam(G, e, ph), live = !run.skip, hit = live ? hitAt(t) : 0;
+  const {G, bw, bd} = run, C = cam(G, e, ph), live = !run.skip, hit = live ? hitAt(t, run.hitT) * (run.v === 'late' ? .35 : 1) : 0;
   bw.style.transform = tf(G, C);
   bd.style.setProperty('--rk-e', e.toFixed(3));
   if (run.gl) pose3(run, C, t, r, hit); else poseFlat(run, C, t, e, r);
+  if (run.v === 'eyes') eyes(run, t);
   if (run.rc) {
     const [x, y, W] = run.rc, R = W * 2.3, a = Math.max(c01(r) * (live ? .85 : .5), hit);
     run.rays.style.transform = `translate(${(x - R).toFixed(2)}px,${(y - R).toFixed(2)}px)`;
@@ -195,6 +204,33 @@ function pose(run, t, e, ph, r){
   }
 }
 const LIFT = 1.15;   // squares the rook leaps
+/* what a joke does to a piece in 3D: q = time since the landing */
+const JOKE = {
+  /* squashed a little each time it lands */
+  ball(run, p, q, t, me){ if (!me || q < 0) return; let a = 0; for (const [d] of HOPS) { const k = (q - a) / 90; if (k >= 0 && k < 1) { p.tall *= 1 - .32 * Math.sin(k * Math.PI); } a += d; } p.rot = 0; },
+  /* a giant comes down, the others go flat and pop back up one by one */
+  giant(run, p, q, t, me){ const back = c01((q - 760) / 260); if (me) { p.grow = 1 + 1.5 * (q < 0 ? eIO(c01((t - TM.rise0 - 200) / 700)) : 1 - eIO(back)); return; } if (q < 0) return; const w = p.wait = p.wait || 420 + Math.random() * 480, k = q < 90 ? 1 - q / 90 : q < w ? 0 : backOut(c01((q - w) / 240)); p.tall *= .1 + .9 * k; p.lift = q > w && q < w + 240 ? Math.sin((q - w) / 240 * Math.PI) * .3 : 0; },
+  /* everyone dances until the board turns back */
+  dance(run, p, q, t, me){ const g = q - 240, end = c01((TM.down0 - 60 - t) / 160); if (g < 0) return; const b = g / BEAT, k = Math.min(1, g / 160) * end, o = Math.round((p.x + p.y) / run.G.sq) & 1; p.lift = Math.abs(Math.sin((b + o * .5) * Math.PI)) * (me ? .42 : .32) * k; p.rot += (me ? b * Math.PI / 2 * end : Math.sin((b + o) * Math.PI) * .55 * k); p.tall *= 1 - .12 * k * Math.abs(Math.cos((b + o * .5) * Math.PI)); },
+  /* the fanfare is over and it is still up there */
+  late(run, p, q, t, me){ if (me && q < 0 && t > THIT()) p.rot = Math.sin(t / 60) * .16; }
+};
+/* the O's keep an eye on the rook, and roll them when it lands */
+function eyes(run, t){
+  const E = run.eyes = run.eyes || [...run.title.querySelectorAll('.rk-ey')].map(el => ({el, b:el.firstChild, k:.7 + Math.random() * .6})), q = t - run.hitT; if (!run.rc) return;
+  if (!run.eyeAt) { const f = run.fr.getBoundingClientRect(); run.eyeAt = E.map(({el}) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2 - f.left, r.top + r.height / 2 - f.top]; }); }
+  E.forEach((e, i) => { let a = Math.atan2(run.rc[1] - run.eyeAt[i][1], run.rc[0] - run.eyeAt[i][0]); if (q > 0) a += Math.max(0, 1 - q / 900) ** 2 * 14 * e.k * (i & 1 ? 1 : -1); e.b.style.transform = `translate(${(Math.cos(a) * 46).toFixed(1)}%,${(Math.sin(a) * 46).toFixed(1)}%)`; });
+}
+/* their sounds; they stop with the moment */
+function foley(run){
+  const a = SND.ctx && SND.ctx(); if (!a || a.c.state !== 'running') return; const c = a.c, T = c.currentTime + .02, h = run.hitT / 1000, out = run.snd = c.createGain(); out.gain.value = 1; out.connect(a.out);
+  const tone = (t, f, f2, d, g, w = 'sine') => { const o = c.createOscillator(), v = c.createGain(); o.type = w; o.frequency.setValueAtTime(f, T + t); o.frequency.exponentialRampToValueAtTime(f2, T + t + d); v.gain.setValueAtTime(0, T + t); v.gain.linearRampToValueAtTime(g, T + t + .006); v.gain.exponentialRampToValueAtTime(.001, T + t + d); o.connect(v); v.connect(out); o.start(T + t); o.stop(T + t + d + .02); };
+  if (run.v === 'ball') { let q = h; HOPS.forEach(([d], i) => { q += d / 1000; tone(q - .02, 210 + i * 60, 520 + i * 90, .16, .3 / (1 + i * .4), 'triangle'); }); }
+  if (run.v === 'giant') { tone(h, 90, 30, .7, .6); for (let i = 0; i < 9; i++) tone(h + .44 + i * .055, 320 + i * 40, 900 + i * 60, .06, .14); }
+  if (run.v === 'dance') for (let i = 0; i < 6; i++) { const q = h + .24 + i * BEAT / 1000; tone(q, 150, 48, .14, .5); [[0, 4, 7], [5, 9, 12], [7, 11, 14]][i >> 1].forEach(n => tone(q + BEAT / 2000, 392 * 2 ** (n / 12), 392 * 2 ** (n / 12), .09, .07, 'square')); }
+  if (run.v === 'eyes') for (let i = 0; i < 8; i++) tone(h + i * .1, i & 1 ? 520 : 330, i & 1 ? 330 : 520, .1, .12 * (1 - i / 9), 'triangle');
+  if (run.v === 'late') { tone(h - .26, 1500, 260, .24, .2); tone(h, 420, 160, .09, .4, 'triangle'); }
+}
 function pose3(run, C, t, r, hit){
   const {G, gl} = run, k = run.skip ? run.skip.k : 1, rook = run.rook;
   /* the flat pieces fade into the carved ones at the start and back at the end */
@@ -202,7 +238,8 @@ function pose3(run, C, t, r, hit){
   for (const p of run.men) {
     p.tall = Math.max(.02, (run.skip ? p.tall0 == null ? (p.tall0 = p.tall) : p.tall0 : tallAt(t, p.d)) * (run.skip ? k : 1));
     if (p === rook) { p.lift = r * LIFT; p.grow = 1 + .16 * r; p.rot = run.skip ? 0 : spinAt(t); }
-    else { const u = run.skip ? 0 : (t - THIT() - p.hop) / 340; p.lift = u > 0 && u < 1 ? Math.sin(u * Math.PI) * .34 / (1 + p.d * .12) : 0; }
+    else { const u = run.skip ? 0 : (t - run.hitT - p.hop) / 340; p.lift = u > 0 && u < 1 ? Math.sin(u * Math.PI) * (run.v === 'late' ? .1 : .34) / (1 + p.d * .12) : 0; }
+    if (!run.skip && t < TM.down0 && JOKE[run.v]) JOKE[run.v](run, p, t - run.hitT, t, p === rook);
   }
   const up = (rook.lift + .5 * rook.tall) * G.sq, [x, y, q] = proj(G, C, rook.x, rook.y, up);
   run.rc = [x, y, G.sq * C.s * q * 1.15];
@@ -217,7 +254,7 @@ function poseFlat(run, C, t, e, r){
     const [bx, by, k] = proj(G, C, p.x, p.y + G.sq * (.5 - .2 * e)), w = G.sq * C.s * k;
     let lift = 0, grow = 1;
     if (p === run.rook) { lift = r * .8 * w; grow = 1 + .3 * r; }
-    else if (live && p.hop != null) { const u = (t - THIT() - p.hop) / 320; if (u > 0 && u < 1) lift = Math.sin(u * Math.PI) * .16 * w * e; }
+    else if (live && p.hop != null) { const u = (t - run.hitT - p.hop) / 320; if (u > 0 && u < 1) lift = Math.sin(u * Math.PI) * .16 * w * e; }
     const W = w * grow;
     p.el.style.transform = `translate(${(bx - W / 2).toFixed(2)}px,${(by - lift - W).toFixed(2)}px) scale(${(W / G.sq).toFixed(4)})`;
     p.el.style.zIndex = String(10000 + Math.round(by * 4));
@@ -232,6 +269,8 @@ function poseFlat(run, C, t, e, r){
 function events(run, t){
   const once = (k, at, fn) => { if (t >= at && !run.fired[k]) { run.fired[k] = 1; fn(); } };
   once('rise', TM.rise0 + 120, () => { ring(run, ''); sparks(run, 12, .9); });
+  if (run.v === 'late') { const x = run.title.lastChild; once('huh', THIT() - 60, () => { x.textContent = '?'; }); once('plop', run.hitT, () => { x.textContent = '!'; ring(run, ''); sparks(run, 6, .7); run.fired.hit = 1; }); return; }
+  if (run.v === 'giant') once('stomp', run.hitT, () => sparks(run, 30, 2.6));
   once('hit', THIT(), () => {
     ring(run, 'big'); sparks(run, 26, 1.7);
     if (run.rc) { run.flash.style.setProperty('--x', run.rc[0] + 'px'); run.flash.style.setProperty('--y', run.rc[1] + 'px'); }
@@ -264,19 +303,21 @@ function sparks(run, n, k){
 }
 
 /* ---------- ending ---------- */
+const mute = run => { if (run.snd) { try { run.snd.disconnect(); } catch(e){} run.snd = null; } };
 function skip(run){
   if (!run || run.done || run.skip) return;
+  mute(run);
   try { if (window.SND && SND.hush) SND.hush(); } catch(e){}
   if (run.calm) return finish(run);
   const t = performance.now() - run.t0;
-  run.skip = {k:1, t:performance.now(), e:tiltAt(t), ph:orbitAt(t), r:riseAt(t)};
+  run.skip = {k:1, t:performance.now(), e:tiltAt(t), ph:orbitAt(t), r:Math.max(0, riseAt(t, run.v))};
   run.anims.forEach(a => { try { a.cancel(); } catch(e){} }); run.anims = [];
   run.title.style.transition = 'opacity .15s ease'; run.title.style.opacity = '0';
   run.title.querySelectorAll('.rk-l').forEach(el => { el.style.opacity = getComputedStyle(el).opacity; });
 }
 function finish(run){
   if (!run || run.done) return;
-  run.done = true;
+  run.done = true; if (run.snd) setTimeout(() => mute(run), 400);
   cancelAnimationFrame(run.raf); clearTimeout(run.calmT);
   run.anims.forEach(a => { try { a.cancel(); } catch(e){} });
   run.rings.forEach(r => r.remove());
@@ -334,7 +375,7 @@ LX.on('mode', d => { if (!d || d.mode !== 'rev') stop(); });
 LX.on('review:done', d => { if (d && Array.isArray(d.moves) && d.moves.some(isRook) && !calmNow()) (window.requestIdleCallback || setTimeout)(() => gl3()); if (d && Array.isArray(d.moves) && d.moves.some(isRook)) announcer(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
 
-window.ROOOK = {busy:() => !!pend || !!ld || (!!cur && !cur.done), isRook, play:m => start(m), skip:() => skip(cur), stop, on:() => !!cur && !cur.done, state:() => cur ? {t:performance.now() - cur.t0, calm:cur.calm, skip:!!cur.skip, sprites:cur.sprites.length, men:cur.men ? cur.men.length : 0, gl:!!cur.gl} : null, TM, DLY};
+window.ROOOK = {busy:() => !!pend || !!ld || (!!cur && !cur.done), isRook, play:(m, v) => start(m, v), jokes:VAR, skip:() => skip(cur), stop, on:() => !!cur && !cur.done, state:() => cur ? {t:performance.now() - cur.t0, joke:cur.v, calm:cur.calm, skip:!!cur.skip, sprites:cur.sprites.length, men:cur.men ? cur.men.length : 0, gl:!!cur.gl} : null, TM, DLY};
 
 /* ---------- styles ---------- */
 const css = `
@@ -360,6 +401,7 @@ html.rk-on{overflow-x:clip}
 @keyframes rk-in{from{opacity:0}}
 .rk-t.top{top:3%}.rk-t.bot{bottom:4%}
 .rk-l{display:inline-block;opacity:0;color:#F8EEDC;text-shadow:0 .018em 0 #D9A877,0 .036em 0 #C08A55,0 .054em 0 #A3703F,0 .072em 0 #84562D,0 .09em 0 #64401F,0 .16em .3em rgba(0,0,0,.6)}
+.rk-l.o{position:relative}.rk-ey{position:absolute;left:50%;top:52%;width:.44em;height:.44em;margin:-.22em;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 .02em rgba(20,10,4,.5),0 .03em .06em rgba(0,0,0,.5)}.rk-ey b{position:absolute;inset:26%;border-radius:50%;background:#120a06}
 .rk-ov.calm .rk-l{opacity:1}
 .rk-gl{position:absolute;z-index:2;border-radius:50%;opacity:0;background:radial-gradient(closest-side,rgba(255,238,206,.9),rgba(242,160,80,.35) 55%,rgba(242,160,80,0))}
 #board[data-rk="1"] .pc{visibility:hidden}#board[data-rk="gl"] .pc{opacity:var(--rk-pc,1);transition:none}

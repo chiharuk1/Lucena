@@ -6,7 +6,7 @@
    - navigations: the cached index.html, so the app opens offline
    - feed.json, yt/ thumbnails, voice/ recordings (once heard), Google Fonts: stale-while-revalidate in a runtime cache
    - anything else, non-GET and range requests: straight to the network */
-const VERSION = /*VERSION*/'a113d434fd73'/*END*/;
+const VERSION = /*VERSION*/'435019700d7c'/*END*/;
 const PRECACHE = /*PRECACHE*/[
 "index.html",
 "botphotos.js",

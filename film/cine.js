@@ -9,7 +9,7 @@ if (!film || !cv) return;
 const ctx = cv.getContext('2d'), cache = {};
 const pad = n => String(n).padStart(2, '0');
 function img(src){ let i = cache[src]; if (!i) { i = cache[src] = new Image(); i.decoding = 'async'; i.onload = () => { const go = () => { i.ok = true; kick(); }; i.decode ? i.decode().then(go, go) : go(); }; i.src = src; } return i; }
-const seq = (name, k) => img(`film/${name}-${pad(k)}.jpg`);
+const seq = (name, k) => TH && TH.seq && TH.seq(name, k, img) || img(`film/${name}-${pad(k)}.jpg`);
 /* fx: where the subject sits across the picture, for narrow screens */
 const BASE = [
   {el:'sc-hero', word:'Lucena', by:.585, seq:'hero', n:N.hero, a:'film/hero-a.jpg', b:'film/hero-b.jpg', fx:.72},
@@ -18,8 +18,8 @@ const BASE = [
   {el:'sc-duel', word:'Duel', by:.60, gap:[2, .555, .685], m:'duel', still:'film/duel.jpg', fx:.7},
   {el:'sc-learn', word:'Learn', by:.60, m:'pawn', still:'film/pawn.jpg', fx:.8}
 ], SC = BASE.map(s => ({...s, el:document.getElementById(s.el)}));
-/* a season (film/xmas.js) may dress the film in other pictures and decorate the words for a while; dress(null) takes it all off again */
-let TH = window.XMAS && XMAS.on ? XMAS : null;
+/* a season (film/xmas.js, film/ny.js) may dress the film in other pictures and decorate the words for a while; dress(null) takes it all off again */
+let TH = window.XMAS && XMAS.on ? XMAS : window.NY && NY.on ? NY : null;
 const wear = () => SC.forEach((s, k) => { const el = s.el; for (const q in s) delete s[q]; Object.assign(s, TH ? TH.scenes[k] : BASE[k], {el}); }); if (TH) wear();
 function dress(t){ TH = t; wear(); POP.t = {}; POP.bits = []; POP.art = null; LET = []; loaded = false; if (seen) load(); size(); kick(); }
 const clamp = v => Math.max(0, Math.min(1, v));
@@ -165,7 +165,7 @@ function draw(now){
   const moving = FINE && lean(), to = where(); if (cur < 0 || reduced() || Math.abs(to - cur) > 1.6) cur = to;
   cur += (to - cur) * ease(.13);
   const k = Math.min(SC.length - 1, Math.floor(cur)), t = cur - k;
-  ctx.fillStyle = TH && TH.sky || '#050404'; ctx.fillRect(0, 0, W, H);
+  if (TH && TH.begin) TH.begin(); ctx.fillStyle = TH && TH.sky || '#050404'; ctx.fillRect(0, 0, W, H);
   /* the next picture dissolves in as the words change places */
   const vh = innerHeight / SC[k].el.offsetHeight, end = 1 - vh, last = k === SC.length - 1, inn = last ? 0 : clamp((t - end - vh * .2) / (vh * .55));
   const own = clamp(t / Math.max(.2, last ? 1 : end + vh * .4));
@@ -241,7 +241,7 @@ void main(){vec4 q=texture2D(N,u);vec2 v=u*B;float a=texture2D(M,u).a,geo=q.b*1.
  vec3 st=vec3(.105,.090,.078)*(.55+.75*gr)*(.32+1.25*df)*(.86+.14*pit)+vec3(.10,.075,.055)*pow(1.-n.z,2.)*max(0.,-n.y+.15);
  float y=(v.y-${PAD}.)/${VH},k=mix(w.x,w.y,clamp(y,0.,1.));                             // on the way to its place it takes on the colours of the word there
  vec3 wd=k<.55?mix(vec3(.886,.784,.635),vec3(.725,.525,.329),k/.55):mix(vec3(.725,.525,.329),vec3(.416,.251,.133),(k-.55)/.45);
- vec3 go=mix(mix(vec3(.965,.937,.878),vec3(.70,.045,.065),${TH ? '1.' : '0.'}*smoothstep(-.09,.09,sin((v.x+v.y)*.46))),wd,g);                                          // the logo's own cream, flat
+ vec3 go=mix(mix(vec3(.965,.937,.878),${TH && TH.foil ? 'vec3(.93,.74,.38)*(.62+.38*sin(v.x*.16+v.y*.11+fb(v*.3)*5.))+vec3(1.,.95,.80)*step(.80,h1(floor(v*2.6)))*(.35+.65*h1(floor(v*2.6)+floor(t*5.)))*.6' : 'vec3(.70,.045,.065)'},${TH ? TH.foil ? '1.' : 'smoothstep(-.09,.09,sin((v.x+v.y)*.46))' : '0.'}),wd,g);                                          // the logo's own cream, flat
  float m=smoothstep(0.,.012,e),hot=exp(-max(e,0.)*13.)*m,rim=exp(-abs(e)*62.),on=smoothstep(0.,.03,p);
  float ve=smoothstep(.055,0.,abs(fb(v*.85+5.)-.47))*exp(min(e,0.)*20.)*(1.-m);      // threads running ahead of the front
  float lit=exp(min(e,0.)*7.)*(1.-m);
@@ -331,14 +331,26 @@ if (FINE) {
   }, {passive:false});
   addEventListener('keydown', () => { if (r) { cancelAnimationFrame(r); r = 0; } }); addEventListener('pointerdown', () => { if (r) { cancelAnimationFrame(r); r = 0; } });
 }
-window.CINE = {redraw:kick, dress, POP, pop, seen:() => seen && onFilm, letters:() => LET, get q(){ return Q; }, fall(c){
-  c.width = 960; c.height = 540; const x = c.getContext('2d'), n = N.fall; let t0 = 0;
+/* the king on the win card does not always fall in the usual way: f = how far he has fallen, view = [zoom, x, y], over = drawn on top */
+const FALLS = [
+  {id:'usual', dur:1900, f:u => u},
+  {id:'fine', dur:3700, f:u => u < .26 ? u / .26 * .5 : u < .5 ? .5 * (1 - eIn((u - .26) / .24)) : u < .68 ? .03 * Math.abs(Math.sin((u - .5) * 60)) : (u - .68) / .32, over:(x, u) => says(x, 'I am fine.', 800, 60, u, .5, .7)},
+  {id:'zoom', dur:3300, f:u => u < .42 ? 0 : (u - .42) / .58, view:u => u < .42 ? [[1.5, 2.3, 3.6][Math.min(2, Math.floor(u / .14))], 845, 130] : [1, 480, 270]},
+  {id:'flag', dur:3400, f:u => Math.min(1, u / .5), over:(x, u) => { const k = back((u - .6) / .16); if (k <= 0) return; const X = 640, Y = 372, H = 200 * k, w = (i, y) => Math.sin(u * 40 - i * .9) * 7 * i / 6 + y; x.strokeStyle = '#d9c39a'; x.lineWidth = 7; x.lineCap = 'round'; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + 14, Y - H); x.stroke(); x.fillStyle = '#fff'; x.beginPath(); for (let i = 0; i <= 6; i++) x.lineTo(X + 14 + i * 20 * k, w(i, Y - H)); for (let i = 6; i >= 0; i--) x.lineTo(X + 10 + i * 20 * k, w(i, Y - H + 76 * k)); x.fill(); }},
+  {id:'stars', dur:4200, f:u => Math.min(1, u / .42), over:(x, u) => { const a = Math.max(0, Math.min(1, (u - .42) * 12, (1 - u) * 6)); if (a <= 0) return; for (let i = 0; i < 5; i++) { const g = u * 26 + i * 1.257, d = Math.sin(g), R = 13 + 5 * d; x.save(); x.globalAlpha = a; x.translate(560 + Math.cos(g) * 92, 322 + d * 24); x.rotate(g); x.fillStyle = '#ffd94a'; x.beginPath(); for (let k = 0; k < 10; k++) x.lineTo(Math.cos(k * .6283) * (k % 2 ? R * .45 : R), Math.sin(k * .6283) * (k % 2 ? R * .45 : R)); x.fill(); x.restore(); } }},
+  {id:'iris', dur:4600, f:u => Math.min(1, u / .38), over:(x, u) => { const q = u < .44 ? 1 : u < .58 ? 1 - eIO((u - .44) / .14) : u < .86 ? 0 : eIn((u - .86) / .14); if (q >= 1) return; x.fillStyle = '#050403'; x.beginPath(); x.rect(0, 0, 960, 540); x.moveTo(622 + 640 * q, 395); x.arc(530, 395, 92 + 640 * q, 0, 6.2832); x.fill('evenodd'); if (u > .6 && u < .86) { x.fillStyle = '#F8EEDC'; x.textAlign = 'center'; x.font = 'italic 600 78px Georgia, serif'; x.globalAlpha = Math.min(1, (u - .6) * 20, (.86 - u) * 20); x.fillText('The End', 530, 210); x.globalAlpha = 1; } }}
+], eIn = u => u * u * u, eIO = u => u < .5 ? 4 * u * u * u : 1 - (2 - 2 * u) ** 3 / 2, back = u => u <= 0 ? 0 : u >= 1 ? 1 : 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2;
+const says = (x, txt, X, Y, u, a, b) => { const k = back((u - a) / .05) * (u > b ? 0 : 1); if (k <= 0) return; x.save(); x.translate(X - 110, Y + 60); x.scale(k, k); x.font = "800 34px 'Hanken Grotesk',system-ui,sans-serif"; const w = x.measureText(txt).width + 48; x.fillStyle = '#fff'; x.beginPath(); x.roundRect ? x.roundRect(-w, -40, w, 74, 22) : x.rect(-w, -40, w, 74); x.fill(); x.beginPath(); x.moveTo(-24, -14); x.lineTo(34, 6); x.lineTo(-24, 14); x.fill(); x.fillStyle = '#0a0610'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, -w / 2, -2); x.restore(); };
+let fell = '';
+window.CINE = {redraw:kick, dress, POP, pop, seen:() => seen && onFilm, letters:() => LET, get q(){ return Q; }, falls:FALLS.map(v => v.id), fall(c, id){
+  c.width = 960; c.height = 540; const x = c.getContext('2d'), n = N.fall, some = FALLS.filter(v => v.id !== fell), V = FALLS.find(v => v.id === id) || (Math.random() < .3 ? FALLS[0] : some[Math.floor(Math.random() * some.length)]); let t0 = 0; fell = c.dataset.fall = V.id;
   for (let i = 0; i < n; i++) seq('fall', i);
   if (reduced()) { const e = seq('fall', n - 1), go = () => x.drawImage(e, 0, 0, 960, 540); e.ok ? go() : e.addEventListener('load', go); return; }
   (function step(t){ if (!c.isConnected && t0) return; if (!seq('fall', 0).ok || !seq('fall', n - 1).ok) return void requestAnimationFrame(step);
-    t0 = t0 || t; const f = Math.min(n - 1, Math.max(0, t - t0) / 1900 * (n - 1)), i = seq('fall', Math.floor(f)), j = seq('fall', Math.min(n - 1, Math.floor(f) + 1));
-    if (i.ok) x.drawImage(i, 0, 0, 960, 540); if (j.ok) { x.globalAlpha = f % 1; x.drawImage(j, 0, 0, 960, 540); x.globalAlpha = 1; }
-    if (f < n - 1) requestAnimationFrame(step); })(performance.now());
+    t0 = t0 || t; const u = Math.min(1, Math.max(0, t - t0) / V.dur), f = Math.max(0, Math.min(1, V.f(u))) * (n - 1), i = seq('fall', Math.floor(f)), j = seq('fall', Math.min(n - 1, Math.floor(f) + 1)), [z, X, Y] = V.view ? V.view(u) : [1, 480, 270];
+    x.setTransform(z, 0, 0, z, Math.min(0, Math.max(960 - 960 * z, 480 - X * z)), Math.min(0, Math.max(540 - 540 * z, 270 - Y * z)));
+    if (i.ok) x.drawImage(i, 0, 0, 960, 540); if (j.ok) { x.globalAlpha = f % 1; x.drawImage(j, 0, 0, 960, 540); x.globalAlpha = 1; } if (V.over) V.over(x, u);
+    if (u < 1) requestAnimationFrame(step); })(performance.now());
 }};
 if (TH) TH.start();
 })();
