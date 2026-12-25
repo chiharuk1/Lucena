@@ -358,13 +358,22 @@ function registerSW(){
   if (!CAN_SW) return;
   let sw; try { sw = navigator.serviceWorker; } catch(e){ return; }
   sw.addEventListener('controllerchange', () => { renderInstall(); if (wantReload) { wantReload = false; location.reload(); } });
-  const go = () => sw.register('sw.js').then(reg => {
-    gotReg = reg;
-    const waiting = () => { if (reg.waiting && sw.controller) updNote.hidden = false; };
-    waiting();
-    reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed') waiting(); if (w.state === 'activated') renderInstall(); }); });
+  /* a new version is put in place by itself when nothing can be lost by it: the page was opened just now and nothing was touched, or Home
+     is open, or the page is out of sight without a game on it. In a game the banner waits instead. Never twice within a minute */
+  let touched = false; ['pointerdown', 'keydown'].forEach(k => addEventListener(k, () => { touched = true; }, {once:true, passive:true, capture:true}));
+  const idle = ['home', 'hub', 'news', 'tour', 'rank', 'skins', 'about', 'info', 'ach'];
+  const free = () => !document.querySelector('dialog[open]') && !(window.ANIME && ANIME.busy()) && ((!touched && performance.now() < 30000) || idle.includes(mode));
+  const swap = () => { const w = gotReg && gotReg.waiting; if (!w || !sw.controller) return; let last = 0; try { last = +sessionStorage.getItem('ch.upd') || 0; } catch(e){ last = Date.now(); }
+    if (!free() || Date.now() - last < 60000) { updNote.hidden = false; return; }
+    try { sessionStorage.setItem('ch.upd', Date.now()); } catch(e){ return; } wantReload = true; w.postMessage({type:'skip-waiting'}); };
+  sw.addEventListener('message', e => { if (e.data && e.data.type === 'you-there' && e.ports[0]) e.ports[0].postMessage('yes'); });
+  if (sw.startMessages) sw.startMessages();
+  LX.on('mode', () => setTimeout(swap, 0)); document.addEventListener('visibilitychange', swap);
+  const go = () => sw.register('sw.js', {updateViaCache:'none'}).then(reg => {
+    gotReg = reg; swap();
+    reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed') swap(); if (w.state === 'activated') renderInstall(); }); });
     let checked = Date.now();
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - checked > 36e5) { checked = Date.now(); reg.update().catch(() => {}); } });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - checked > 6e5) { checked = Date.now(); reg.update().catch(() => {}); } });
   }).catch(() => {});
   if (document.readyState === 'complete') go(); else addEventListener('load', go, {once:true});
 }

@@ -1,11 +1,12 @@
 /* Lucena Chess service worker, for the installable GitHub Pages copy only (ft/app.js never registers it inside
    the claude.ai artifact). tools/build-pages.py writes VERSION and PRECACHE between the markers.
    - app shell (PRECACHE): cache first, refreshed as a whole when VERSION changes;
-     a new version waits until the page asks for it ('skip-waiting'), so one page never mixes two versions
+     a new version waits until the page asks for it ('skip-waiting'), so one page never mixes two versions. The page asks at once
+     when nothing can be lost (ft/app.js): just opened, on Home, or out of sight
    - navigations: the cached index.html, so the app opens offline
    - feed.json, yt/ thumbnails, voice/ recordings (once heard), Google Fonts: stale-while-revalidate in a runtime cache
    - anything else, non-GET and range requests: straight to the network */
-const VERSION = /*VERSION*/'d72800c78712'/*END*/;
+const VERSION = /*VERSION*/'a113d434fd73'/*END*/;
 const PRECACHE = /*PRECACHE*/[
 "index.html",
 "botphotos.js",
@@ -297,7 +298,16 @@ const SHELL = 'lucena-shell-' + VERSION, RT = 'lucena-rt-1';
 const BASE = new URL('./', self.location).href, INDEX = new URL('index.html', BASE).href;
 const OWN = new Set(PRECACHE.map(p => new URL(p, BASE).href));
 
+/* Pages from before 25 December 2026 never ask for a new version, so a visitor who only refreshed kept the old one. Such a page
+   does not answer 'you-there': then the new version takes over by itself, and a page that was opened just now is shown again in it */
+const answers = async () => {
+  const w = await self.clients.matchAll({type:'window', includeUncontrolled:true});
+  const got = await Promise.all(w.map(c => new Promise(ok => { const m = new MessageChannel(), t = setTimeout(() => ok(false), 1500); m.port1.onmessage = () => { clearTimeout(t); ok(true); }; try { c.postMessage({type:'you-there'}, [m.port2]); } catch(e){ ok(false); } })));
+  return {n:w.length, all:got.every(Boolean)};
+};
+let again = false;
 self.addEventListener('install', e => {
+  const t0 = Date.now();
   e.waitUntil((async () => {
     const c = await caches.open(SHELL);
     const got = await Promise.all(PRECACHE.map(p => {
@@ -307,6 +317,7 @@ self.addEventListener('install', e => {
     if (got.includes(false)) throw new Error('index.html could not be cached');
     await Promise.all(CDN.map(u => fetch(u, {mode:'cors', cache:'reload'}).catch(() => fetch(u, {mode:'no-cors'}))
       .then(r => (r.ok || r.type === 'opaque') && c.put(u, r)).catch(() => {})));
+    if (self.registration.active) { const a = await answers(); if (!a.all) { again = Date.now() - t0 < 20000; self.skipWaiting(); } }
   })());
 });
 
@@ -314,6 +325,7 @@ self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     for (const k of await caches.keys()) if (k.startsWith('lucena-') && k !== SHELL && k !== RT) await caches.delete(k);
     await self.clients.claim();
+    if (again) for (const c of await self.clients.matchAll({type:'window'})) { try { c.navigate(c.url).catch(() => {}); } catch(err){} }
   })());
 });
 
