@@ -1,5 +1,5 @@
 /* ================= learn by playing (#basics) =================
-   Thirteen short lessons: the coach explains while the pieces move by themselves, then you move them. After the last one
+   Fourteen short lessons: the coach explains while the pieces move by themselves, then you move them. After the last one
    comes a whole game. Lessons that only need one or two pieces use a small board of their own (mini), because chess.js wants
    both kings; the rest use chess.js. Effects are drawn on one canvas over the board and stop as soon as nothing is left to draw. */
 (() => {
@@ -45,7 +45,9 @@ function mini(place){
 
 /* ---------- lessons ----------
    see: what the coach shows, {p: pieces, m: moves, t: caption, hot: [square whose reach lights up], mark}.
-   do:  what you do. p (mini) or f (FEN), stars to collect, or go: take | best | check | out | mate | castle | promo | passant. */
+   In see, a move that starts with ? is a premove (blue squares); ! takes it off again because it is no longer possible.
+   do:  what you do. p (mini) or f (FEN), stars to collect, or go: take | best | check | out | mate | castle | promo | passant,
+        or b: Black's moves, one after the other, with a premove to a star before each (set: one that is already there; ms: Black's time). */
 const L = [
   {k:'pawn', t:'The pawn', see:[
     {p:'Pe2', m:['e2e3', 'e3e4', 'e4e5'], t:'One square at a time, straight ahead'}, {p:'Pc2 Pf2', m:['c2c4', 'f2f4'], t:'Two squares, only on its first move'}, {p:'Pd4 pd5 pe5', m:['d4e5'], t:'It captures diagonally'}],
@@ -74,7 +76,11 @@ const L = [
   {k:'promo', t:'Promotion', see:[{p:'Pe6', m:['e6e7', 'e7e8=q'], t:'At the far end, a pawn becomes a new piece'}, {p:'Pb7 nb8 rc8', m:['b7c8=q'], t:'It can capture and promote in one move'}],
     do:[{p:'Pc5', go:'promo', t:'Walk the pawn to the last row and pick a piece.'}, {p:'Pd7 nd8 re8', go:'promo', t:'The way ahead is blocked. Capture your way in.'}]},
   {k:'passant', t:'En passant', see:[{p:'Pe5 pd7', m:['d7d5', 'e5d6xd5'], t:'Take it as if it had moved only one square', ghost:'d6'}],
-    do:[{f:'4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1', pre:'d7d5', go:'passant', t:'Capture the pawn that just passed yours.'}, {f:'4k3/7p/8/5pP1/8/8/8/4K3 b - - 0 1', pre:'h7h5', go:'passant', t:'Two pawns stand beside yours, but only one has just moved. Capture that one.'}]}
+    do:[{f:'4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1', pre:'d7d5', go:'passant', t:'Capture the pawn that just passed yours.'}, {f:'4k3/7p/8/5pP1/8/8/8/4K3 b - - 0 1', pre:'h7h5', go:'passant', t:'Two pawns stand beside yours, but only one has just moved. Capture that one.'}]},
+  {k:'premove', t:'Premoves', ask:true, see:[{p:'Ng1 Kg2 ke8 pd7', m:['?g1f3', 'd7d5', 'g1f3'], t:'Set your move while Black is thinking'}, {p:'Rd1 Kg1 ke8 pa7', m:['?d1d5', 'a7a5', 'd1d5'], t:'It’s played the moment Black has moved'}, {p:'Nd4 Kg1 ke8 pe5', m:['?d4f5', 'e5d4', '!'], t:'If it’s no longer possible, nothing happens'}],
+    do:[{f:'4k3/pppp4/8/8/8/8/8/4K1N1 b - - 0 1', b:['d7d5'], s:['f3'], t:'Black is thinking. Send your knight to the star now.'},
+      {f:'4k3/ppp5/8/8/8/8/5PPP/R5K1 b - - 0 1', b:['c7c5'], set:'g2g4', s:['a7'], t:'A pawn move is already set. Tap an empty square to cancel it, then send the rook to the star.'},
+      {f:'k7/8/8/8/6P1/8/8/6K1 b - - 0 1', b:['a8b8', 'b8a8', 'a8b8'], s:['g5', 'g6', 'g7'], one:true, ms:4500, t:'Now against the clock. Set the next pawn step before Black’s time is up, three times.'}]}
 ];
 const N = L.length, START = 'Ra1 Nb1 Bc1 Qd1 Ke1 Bf1 Ng1 Rh1 ' + [...F].map(f => `P${f}2 p${f}7`).join(' ') + ' ra8 nb8 bc8 qd8 ke8 bf8 ng8 rh8';
 const SHOW = {p:START, m:['e2e4', 'e7e5', 'g1f3', 'b8c6', 'f1c4', 'f8c5', 'e1g1+h1f1', 'g8f6', 'd2d3', 'd7d6'], t:'', drop:true};
@@ -145,14 +151,14 @@ function drawStars(){ const b = FX.starBox(); b.innerHTML = V.stars.map((s, i) =
 
 /* ---------- the page ---------- */
 const P = document.createElement('section'); P.className = 'sheet'; P.id = 'bl-panel'; P.hidden = true; P.setAttribute('aria-labelledby', 'bl-t'); $('stage').appendChild(P);
-P.innerHTML = '<div class="bl-h"><h2 id="bl-t"></h2><span id="bl-n"></span></div><div class="bl-track" id="bl-track" role="group" aria-label="Lessons"></div><div class="coach" id="bl-co"></div><div class="bl-w" id="bl-w" hidden></div><p class="bl-q" id="bl-q" aria-live="polite"></p><div class="bl-m" id="bl-m" hidden></div><div class="bl-b" id="bl-b"></div>';
+P.innerHTML = '<div class="bl-h"><h2 id="bl-t"></h2><span id="bl-n"></span></div><div class="bl-track" id="bl-track" role="group" aria-label="Lessons"></div><div class="coach" id="bl-co"></div><div class="bl-w" id="bl-w" hidden></div><p class="bl-q" id="bl-q" aria-live="polite"></p><div class="bl-m" id="bl-m" hidden></div><i class="bl-time" id="bl-time" hidden></i><div class="bl-ask" id="bl-ask" hidden></div><div class="bl-b" id="bl-b"></div>';
 const V = {view:'home', i:0, r:0, stars:[], got:0, G:null, busy:false, run:0, yes:0, no:0, moves:0};
 const LN = () => COACHES.cur.lines.learn, here = () => mode === 'basics';
 const say = (t, mood) => coach($('bl-co'), t, '', null, mood);
 const yes = () => { const a = LN().yes; return a[V.yes++ % a.length]; }, no = () => { const a = LN().no; return a[V.no++ % a.length]; };
 const doneN = () => L.filter(x => st.done[x.k]).length, firstOpen = () => { const i = L.findIndex(x => !st.done[x.k]); return i < 0 ? N : i; };
 const btns = a => { $('bl-b').innerHTML = a.filter(Boolean).map(([k, t, main]) => `<button type="button" class="btn${main ? ' primary' : ''}" data-bl="${k}">${t}</button>`).join(''); };
-const ICON = {capture:'<path d="M5 5l14 14M19 5L5 19"/>', check:'<path d="M12 4v9M12 17.5v.5"/>', mate:'<path d="M10 4L8 20M17 4l-2 16M5 9.5h15M4 14.5h15"/>', stale:'<path d="M7 9.5h10M7 14.5h10"/>', castle:'<path d="M4 9h13l-3-3M20 15H7l3 3"/>', promo:'<path d="M12 19V6M6.5 11.5L12 6l5.5 5.5M6 21h12"/>', passant:'<path d="M5 19L18 6M10 6h8v8"/>', game:'<path d="M8 5l11 7-11 7z"/>'};
+const ICON = {capture:'<path d="M5 5l14 14M19 5L5 19"/>', check:'<path d="M12 4v9M12 17.5v.5"/>', mate:'<path d="M10 4L8 20M17 4l-2 16M5 9.5h15M4 14.5h15"/>', stale:'<path d="M7 9.5h10M7 14.5h10"/>', castle:'<path d="M4 9h13l-3-3M20 15H7l3 3"/>', promo:'<path d="M12 19V6M6.5 11.5L12 6l5.5 5.5M6 21h12"/>', passant:'<path d="M5 19L18 6M10 6h8v8"/>', premove:'<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.6 1.8M9.5 2.5h5"/>', game:'<path d="M8 5l11 7-11 7z"/>'};
 const PCK = {pawn:'p', rook:'r', bishop:'b', queen:'q', king:'k', knight:'n'};
 const icon = k => PCK[k] ? pieceSVG('w', PCK[k]) : `<svg class="bl-ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 function track(){
@@ -161,7 +167,7 @@ function track(){
 }
 function head(t, n){ $('bl-t').textContent = t; $('bl-n').textContent = n || ''; }
 function board(G, can){ V.G = G; Object.assign(B, {G, orient:'w', last:null, sel:null, hint:null, badge:null}); B.canMove = () => here() && !!can && !V.busy && (V.view !== 'game' || G.turn() === 'w'); B.onMove = moved; B.onBad = refused; drawArrows([]); boardJump(); renderBoard(); }
-function stop(){ V.run++; clearTimers(); FX.clear(); V.stars = []; if (BFX.promo) BFX.promo(null); const s = $('bl-stars'); if (s) s.innerHTML = ''; }
+function stop(){ V.run++; B.pm = null; $('bl-time').hidden = $('bl-ask').hidden = true; clearTimers(); FX.clear(); V.stars = []; if (BFX.promo) BFX.promo(null); const s = $('bl-stars'); if (s) s.innerHTML = ''; }
 const alive = run => here() && V.run === run;
 const wait = (ms, run) => new Promise(ok => later(() => { if (alive(run)) ok(); }, ms));
 
@@ -182,9 +188,13 @@ async function show(scenes, run){
     if (s.hot) { const a = s.p.slice(1, 3), q = reach(G.o, a); FX.ripple(a, q); await wait(1150, run); }
     if (s.beam) { FX.beam(s.beam[0], s.beam[1], RED, 1800); await wait(900, run); }
     if (G.in_check()) { const k = around(G, 'b').k; hitters(G.o, k, 'w').forEach(h => FX.beam(h, k)); await wait(900, run); }
-    for (const u of s.m) {
+    B.pm = null;
+    for (const [i, u] of s.m.entries()) {
+      if (u[0] === '?') { const a = u.slice(1, 3), b = u.slice(3, 5); FX.trail(a, b, 420, G.get(a).type === 'n'); B.pm = {pre:{from:a, to:b}, on:() => false}; renderBoard(); FX.ghost(b, 300); await wait(1500, run); continue; }
+      if (u === '!') { B.pm = null; renderBoard(); await wait(700, run); continue; }
+      const fire = B.pm && B.pm.pre.from + B.pm.pre.to === u; if (fire) B.pm = null;
       if (s.ghost && /x/.test(u)) { FX.ghost(s.ghost); await wait(900, run); }
-      const t = await play(u, G); await wait(t + 60, run);
+      const t = await play(u, G, fire ? 170 : 0); await wait(t + 60, run); if (B.pm && s.m[i + 1] !== '!') continue;   // the premove follows at once
       if (G.in_check()) { const k = around(G, 'b').k; if (k) hitters(G.o, k, 'w').forEach(h => FX.beam(h, k)); }
       if (s.end && u === s.m[s.m.length - 1]) { const {k, a} = around(G, 'b'); FX.cross(a, 250); if (s.end === 'mate') { topple(k, 1300); FX.rays(k); await wait(1200, run); } else FX.ghost(k, 500); }
       await wait(s.drop ? 420 : 620, run);
@@ -205,8 +215,26 @@ function round(r, quiet){
   stop(); V.view = 'do'; V.r = r; V.got = 0; V.busy = false; const run = V.run, d = L[V.i].do[r]; if (!quiet) say(LN()[L[V.i].k][1]);
   const G = d.p ? mini(d.p) : new Chess(d.f); board(G, true); V.stars = (d.s || []).slice(); drawStars(); if (!calm()) $('board').querySelectorAll('.pc').forEach(n => n.animate([{transform:'scale(.6)', opacity:0}, {transform:'none', opacity:1}], {duration:260, easing:'ease-out'}));
   task(); btns([['see', 'Watch again']]);
+  if (d.b) return preRound(d, G, run);
   if (d.pre) { V.busy = true; later(() => { if (!alive(run)) return; const m = G.move({from:d.pre.slice(0, 2), to:d.pre.slice(2, 4)}); B.last = {from:m.from, to:m.to}; renderBoard(); glide(m.from, m.to, 520); FX.trail(m.from, m.to, 520); V.busy = false; later(() => { if (alive(run)) renderBoard(); }, 560); }, 700); }
   if (d.go === 'out') hitters(boardMap(G), kingAt(G, 'w'), 'b').forEach(h => FX.beam(h, kingAt(G, 'w'), RED, 1500, 300));
+}
+/* premoves: Black thinks, you set your move, and it goes the moment Black has moved. Without ms Black waits for you */
+function preRound(d, G, run){
+  let k = 0, seq = 0; const ms = d.ms ? d.ms + 1500 * (V.late || 0) : 0, bar = $('bl-time'), want = () => d.one ? [d.s[k]] : d.s, P = {G, user:'w', pre:null, on:() => here() && V.run === run && V.view === 'do' && !V.busy, change};
+  if (d.set) P.pre = {from:d.set.slice(0, 2), to:d.set.slice(2, 4)}; B.canMove = () => false; B.pm = P;
+  const stars = () => { V.stars = want().slice(); drawStars(); };
+  function change(p){ const n = ++seq; if (!p) { task(d.set ? 'Cancelled. Now send the rook to the star.' : ''); return; } if (!want().includes(p.to)) { P.pre = null; renderBoard(); flashBad(p.to); say(no()); return; } task('Set. It goes as soon as Black has moved.'); if (!ms) later(() => { if (n === seq && !drag && !B.sel) fire(); else if (n === seq) later(() => { if (n === seq) fire(); }, 2500); }, 1100); }
+  function think(){ stars(); renderBoard(); if (!ms) return; bar.hidden = false; bar.getAnimations().forEach(a => a.cancel()); bar.animate([{transform:'scaleX(1)'}, {transform:'scaleX(0)'}], {duration:ms, fill:'forwards'}); later(() => { if (alive(run)) fire(); }, ms); }
+  async function fire(){
+    if (!alive(run) || V.busy) return; V.busy = true; bar.hidden = true; if (drag) { if (drag.ghost) drag.ghost.remove(); drag = null; document.documentElement.classList.remove('dragging'); } B.sel = null;
+    const u = d.b[k], m = G.move({from:u.slice(0, 2), to:u.slice(2, 4)}), t = speed(m.from, m.to), p = P.pre; B.last = {from:m.from, to:m.to}; renderBoard(); glide(m.from, m.to, t, false); FX.trail(m.from, m.to, t); FX.land(m.to, GOLD, 1, t * .85); await wait(t + 40, run);
+    if (!p) { V.late = (V.late || 0) + 1; retry(run, 'Black was faster.'); return; }
+    P.pre = null; const w = G.move({from:p.from, to:p.to}); B.last = {from:w.from, to:w.to}; renderBoard(); glide(w.from, w.to, 170, w.piece === 'n'); FX.trail(w.from, w.to, 170, w.piece === 'n'); if (w.captured) FX.points(w.to, '+' + PTS[w.captured], 120);
+    V.stars = []; drawStars(); FX.burst(w.to, GOLD, 26, 120); chime(V.got++); await wait(620, run);
+    if (++k < d.b.length) { V.busy = false; task(`${d.b.length - k} to go. Set the next one.`); think(); } else { V.late = 0; passed(); }
+  }
+  think();
 }
 const boardMap = G => { if (G.o) return G.o; const o = {}; for (const f of F) for (let r = 1; r < 9; r++) { const p = G.get(f + r); if (p) o[f + r] = p; } return o; }, kingAt = (G, c) => { const o = boardMap(G); return Object.keys(o).find(s => o[s].type === 'k' && o[s].color === c); };
 function task(note, bad){ const d = L[V.i].do[V.r], n = L[V.i].do.length, q = $('bl-q'); q.innerHTML = `<b>${V.r + 1}/${n}</b> <span${bad ? ' class="bad"' : ''}>${esc(note || d.t)}</span>`; }
@@ -241,6 +269,7 @@ function passed(mate){
   if (!last) { say(yes(), 'happy'); later(() => { if (alive(run)) round(V.r + 1, true); }, mate ? 1500 : 1000); return; }
   const first = !st.done[x.k]; st.done[x.k] = 1; save(); V.view = 'ok'; track(); say(yes(), 'happy'); SND.play('solve'); ['b2', 'g2', 'b7', 'g7', 'd5'].forEach((s, i) => FX.burst(s, i % 2 ? WARM : GOLD, 20, i * 110, 1.7));
   if (first) addXP(10, 'Lesson'); $('bl-q').innerHTML = `<b>${esc(x.t)}</b> <span>done${first ? ', +10 XP' : ''}</span>`; btns([['next', V.i + 1 < N ? `Next: ${L[V.i + 1].t.toLowerCase()}` : 'Play a whole game', true], ['again', 'Do it again']]);
+  if (x.ask) { say(LN()[x.k][2], 'happy'); const a = $('bl-ask'); a.hidden = false; a.innerHTML = `<label class="tog"><span>Use premoves in my games</span><b id="bl-pre-s" aria-hidden="true">${SET.premove ? 'On' : 'Off'}</b><input type="checkbox" role="switch" id="bl-pre"${SET.premove ? ' checked' : ''}></label><p>For games against the computer. You can change it any time in Settings.</p>`; }
   const b = $('bl-b').querySelector('.primary'); if (b && innerWidth > 900) b.focus({preventScroll:true});
 }
 
@@ -289,6 +318,7 @@ async function hint(){ const G = GM.G, run = V.run; if (GM.think || GM.over || G
   B.hint = u.slice(0, 2); renderBoard(); drawArrows([{from:u.slice(0, 2), to:u.slice(2, 4), color:'var(--good)'}]); }
 function back(){ const G = GM.G; if (GM.think || !G.history().length) return; G.undo(); if (G.turn() === 'b') G.undo(); const h = G.history({verbose:true}).pop(); B.last = h ? {from:h.from, to:h.to} : null; B.sel = B.hint = null; drawArrows([]); renderBoard(); st.g = G.history().join(' '); save(); GM.warned = false; state(); }
 
+P.addEventListener('change', e => { if (e.target.id !== 'bl-pre') return; const o = $('opt-premove'); o.checked = e.target.checked; o.dispatchEvent(new Event('change', {bubbles:true})); $('bl-pre-s').textContent = SET.premove ? 'On' : 'Off'; });
 P.addEventListener('click', e => {
   const n = e.target.closest('[data-bi]'); if (n) { const i = +n.dataset.bi; i < N ? lesson(i) : game(); return; }
   const b = e.target.closest('[data-bl]'); if (!b) return; const k = b.dataset.bl;
@@ -307,7 +337,7 @@ window.BASICS = {L, mini, reach, V, GM, FX, st, lesson, round, game, home, pick}
 document.head.appendChild(Object.assign(document.createElement('style'), {textContent:`
 #bl-panel{display:flex;flex-direction:column}#bl-panel[hidden]{display:none}
 .bl-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;padding:16px 18px 10px}.bl-h h2{margin:0;font-size:1.7rem;font-weight:500;letter-spacing:-.035em}.bl-h span{color:var(--muted);font-size:14px;white-space:nowrap}
-.bl-track{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:2px 18px 12px}
+.bl-track{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;padding:2px 18px 12px}
 .bl-track button{position:relative;display:grid;place-items:center;height:44px;padding:0;border:1px solid var(--line);border-radius:8px;background:none;color:var(--muted);cursor:pointer;transition:background-color .15s,border-color .15s,transform .15s}
 .bl-track svg{width:28px;height:28px;display:block;opacity:.55;transition:opacity .15s}.bl-track .bl-ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .bl-track button:hover{background:var(--surface2);transform:translateY(-2px)}.bl-track button:hover svg,.bl-track .ok svg,.bl-track [aria-current] svg{opacity:1}.bl-track .ok{color:var(--ink);border-color:color-mix(in srgb,var(--good) 55%,var(--line))}.bl-track .ok::after{content:"";position:absolute;right:4px;top:4px;width:7px;height:7px;border-radius:50%;background:var(--good)}.bl-track [aria-current]{color:var(--ink);background:var(--surface2);border-color:var(--ink2)}
@@ -316,6 +346,9 @@ document.head.appendChild(Object.assign(document.createElement('style'), {textCo
 .bl-b{display:flex;flex-wrap:wrap;gap:8px;padding:2px 18px 18px}.bl-b .btn{flex:1 1 auto;min-height:50px;font-size:17px}.bl-b .btn.primary{flex-basis:100%}
 .bl-w{display:grid;grid-template-columns:repeat(5,1fr);padding:4px 18px 10px}.bl-w span{display:flex;flex-direction:column;align-items:center;font-variant-numeric:tabular-nums}.bl-w svg{width:38px;height:38px}.bl-w b{font-weight:600;font-size:18px}
 .bl-m{padding:0 18px 12px;max-height:96px;overflow-y:auto;font-size:16px;line-height:1.7}.bl-m i{font-style:normal;color:var(--faint)}.bl-m b{font-weight:600}
+#bl-panel .bl-time{display:block;height:5px;margin:0 18px 12px;border-radius:3px;background:var(--blue);transform-origin:0 50%}#bl-panel .bl-time[hidden]{display:none}
+.bl-ask{margin:0 18px 14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface2)}.bl-ask .tog{min-height:44px;font-size:17px}.bl-ask .tog b{margin-left:auto;font-weight:600}.bl-ask .tog input{appearance:none;-webkit-appearance:none;position:relative;width:52px;height:30px;margin:0;border-radius:15px;background:var(--line);cursor:pointer;transition:background-color .18s}.bl-ask .tog input::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .18s}.bl-ask input:checked{background:var(--good)}.bl-ask input:checked::after{transform:translateX(22px)}.bl-ask input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.bl-ask p{margin:2px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
 #bl-fx,#bl-stars{position:absolute;pointer-events:none;z-index:6}#bl-stars{z-index:3}
 #bl-stars i{position:absolute;width:12.5%;height:12.5%;display:grid;place-items:center;animation:blstar 1.9s ease-in-out infinite}#bl-stars svg{width:62%;height:62%;fill:#FFD773;stroke:#7A4E14;stroke-width:1.1;stroke-linejoin:round}
 @keyframes blstar{0%,100%{transform:scale(.94) rotate(-5deg)}50%{transform:scale(1.08) rotate(6deg)}}
@@ -323,7 +356,7 @@ document.head.appendChild(Object.assign(document.createElement('style'), {textCo
 .bl-in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px 22px;padding:18px 20px;margin:14px 0 6px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}.bl-in h3{margin:0 0 2px!important;font-size:1.35rem}.bl-in p{margin:0;color:var(--muted);font-size:16px;line-height:1.45}.bl-in .btn{min-width:130px;min-height:50px;font-size:17px}
 .bl-inp{display:flex}.bl-inp i{width:44px;height:44px;margin-left:-12px;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}.bl-inp i:first-child{margin-left:0}.bl-inp svg{width:100%;height:100%;display:block}${[1, 2, 3, 4, 5, 6].map(i => `.bl-inp i:nth-child(${i}){transition-delay:${i * 35}ms}`).join('')}
 @media (hover:hover){.bl-in:hover .bl-inp i{transform:translateY(-9px)}}
-@media (max-width:900px){#stage.bl-on #bl-panel{border:0;background:none}#stage.bl-on #bl-panel>*{padding-inline:0}.bl-h{padding-top:6px;order:-2}.bl-track{display:flex;overflow-x:auto;scrollbar-width:none;margin-inline:0;padding-bottom:8px;order:5;border-top:1px solid var(--line);padding-top:12px!important}.bl-track button{flex:0 0 46px}.bl-q{order:-1;border-top:0;border-bottom:1px solid var(--line);padding-block:8px;min-height:44px}.bl-b{padding-bottom:12px}#bl-panel .coach .co-img{width:60px;height:60px}}
+@media (max-width:900px){#stage.bl-on #bl-panel{border:0;background:none}#stage.bl-on #bl-panel>*{padding-inline:0}.bl-h{padding-top:6px;order:-2}.bl-track{display:flex;overflow-x:auto;scrollbar-width:none;margin-inline:0;padding-bottom:8px;order:5;border-top:1px solid var(--line);padding-top:12px!important}.bl-track button{flex:0 0 46px}.bl-time,.bl-ask{order:-1}#stage.bl-on #bl-panel .bl-time{margin:8px 0 4px}#stage.bl-on #bl-panel .bl-ask{margin:10px 0 4px;padding-inline:14px}.bl-q{order:-1;border-top:0;border-bottom:1px solid var(--line);padding-block:8px;min-height:44px}.bl-b{padding-bottom:12px}#bl-panel .coach .co-img{width:60px;height:60px}}
 @media (max-width:640px){.bl-in{grid-template-columns:1fr}.bl-in .btn{width:100%}}
-@media (prefers-reduced-motion:reduce){#bl-stars i{animation:none}.bl-inp i{transition:none}}`}));
+@media (prefers-reduced-motion:reduce){#bl-stars i{animation:none}.bl-ask input,.bl-ask input::after{transition:none}.bl-inp i{transition:none}}`}));
 })();

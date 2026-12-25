@@ -2453,13 +2453,28 @@ function sqAt(r, c){ return B.orient === 'w' ? FILES[c] + (8 - r) : FILES[7 - c]
 function sqXY(sq){ const f = FILES.indexOf(sq[0]), r = +sq[1]; return B.orient === 'w' ? [f + .5, 8 - r + .5] : [7 - f + .5, r - 1 + .5]; }
 let drag = null;
 /* premoves: while Stockfish thinks, queue one move; it is played the moment Stockfish has moved, if still legal */
-const canPre = () => isPlayMode() && SET.premove && !PL.over && B.G === PL.G && PL.G.turn() !== PL.user;
+/* a page with premoves of its own (the lesson) puts {G, user, pre, on(), change(pre)} in B.pm; a game keeps them in PL */
+const preCtx = () => B.pm ? (B.pm.on() ? B.pm : null) : isPlayMode() && SET.premove && !PL.over && B.G === PL.G && PL.G.turn() !== PL.user ? PL : null;
+const canPre = () => !!preCtx();
 function preMoves(sq){
-  const base = (PL.G.c ? PL.G.c.fen() : PL.G.fen()).split(' ');
-  base[1] = PL.user; base[3] = '-';
+  const X = B.pm || PL, base = (X.G.c ? X.G.c.fen() : X.G.fen()).split(' ');
+  base[1] = X.user; base[3] = '-';
   try { return new Chess(base.join(' ')).moves({square:sq, verbose:true}); } catch(e){ return []; }
 }
-function clearPre(){ if (PL.pre) { PL.pre = null; renderBoard(); } }
+function setPre(p){ const X = preCtx(); if (!X) return; X.pre = p; B.sel = null; renderBoard(); if (X.change) X.change(p); }
+function clearPre(){ const X = B.pm ? preCtx() : isPlayMode() ? PL : null; if (X && X.pre) { X.pre = null; renderBoard(); if (X.change) X.change(null); } }
+/* anime mode: a scene covers the board, so the opponent's scene waits a moment for a premove, and as long as you have a piece in hand */
+async function preTime(t0, ok){
+  if (!SET.premove) return; const clk = PL.clk; let held = false; await new Promise(r => setTimeout(r, 0));
+  for (;;) {
+    const t = performance.now() - t0, hand = canPre() && (B.sel || drag);
+    if (!ok() || document.hidden || t > 12000 || (!hand && (PL.pre || t > 1700))) break;
+    if (!held && t > 900 && clk && clk.hold) { clk.hold(); held = true; }
+    await new Promise(r => setTimeout(r, 60));
+  }
+  if (held) clk.release();
+  if (ok() && PL.pre) await new Promise(r => setTimeout(r, 320));   // long enough to see the squares turn blue
+}
 /* user arrows and circles, drawn with the right mouse button */
 const UA = {arrows:[], circles:[], fen:null, start:null};
 const UA_COL = {g:'#15781B', r:'#B3261E', b:'#1F5FBF', y:'#E68F00'};
@@ -2565,7 +2580,7 @@ function renderBoard(){
   if (UA.fen !== G.fen()) { UA.fen = G.fen(); UA.arrows = []; UA.circles = []; }
   const tset = {}, pre = canPre();
   if (B.sel && SET.dots) (pre ? preMoves(B.sel) : G.moves({square:B.sel, verbose:true})).forEach(m => tset[m.to] = m.captured ? 'ring' : 'dot');
-  const preSq = isPlayMode() && PL.pre && B.G === PL.G ? PL.pre : null;
+  const preSq = B.pm ? B.pm.pre : isPlayMode() && PL.pre && B.G === PL.G ? PL.pre : null;
   /* legal dots scale in when the selection changes (a re-render right after keeps the pop going) */
   if (B.sel !== BFX.lastSel) BFX.popT = performance.now();
   const mover = B.canMove() || pre ? moverColor() : null, pt = performance.now() - BFX.popT;
@@ -2619,13 +2634,13 @@ function sqFromPoint(x, y){
   if (c < 0 || c > 7 || r < 0 || r > 7) return null;
   return sqAt(r, c);
 }
-const moverColor = () => canPre() ? PL.user : B.G.turn();
+const moverColor = () => { const X = preCtx(); return X ? X.user : B.G.turn(); };
 const legalFrom = sq => canPre() ? preMoves(sq) : B.G.moves({square:sq, verbose:true});
 function attempt(from, to){
   const G = B.G;
   if (canPre()) {
-    if (!preMoves(from).some(m => m.to === to)) { const p = G.get(to); B.sel = p && p.color === PL.user ? to : null; renderBoard(); return; }
-    PL.pre = {from, to}; B.sel = null; renderBoard(); return;
+    if (!preMoves(from).some(m => m.to === to)) { const p = G.get(to); B.sel = p && p.color === moverColor() ? to : null; renderBoard(); return; }
+    setPre({from, to}); return;
   }
   const cands = G.moves({verbose:true}).filter(m => m.from === from && m.to === to);
   if (!cands.length && B.onBad && !(G.get(to) && G.get(to).color === G.turn())) B.onBad(from, to);
@@ -2639,7 +2654,7 @@ boardEl.addEventListener('contextmenu', e => e.preventDefault());
 boardEl.addEventListener('pointerdown', e => {
   const sq = sqFromPoint(e.clientX, e.clientY); if (!sq) return;
   if (e.button === 2 && mode === 'ana' && AN.edit) return;
-  if (e.button === 2) { UA.start = {sq, c:uaColor(e)}; if (PL.pre && isPlayMode()) clearPre(); return; }
+  if (e.button === 2) { UA.start = {sq, c:uaColor(e)}; clearPre(); return; }
   if (e.button !== 0) return;
   if (mode === 'ana' && AN.edit) { edClick(sq); return; }
   B.dropped = null;
@@ -2652,7 +2667,7 @@ boardEl.addEventListener('pointerdown', e => {
     if (!was) { B.sel = sq; renderBoard(); }
     drag = {from:sq, x:e.clientX, y:e.clientY, lifted:false, ghost:null, id:e.pointerId, was, touch:e.pointerType === 'touch', lift:0, over:null};
     boardEl.setPointerCapture(e.pointerId);
-  } else { B.sel = null; if (canPre()) PL.pre = null; renderBoard(); }
+  } else { B.sel = null; if (canPre()) setPre(null); else renderBoard(); }
 });
 boardEl.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id) return;
@@ -3169,6 +3184,8 @@ async function engineTurn(){
   await new Promise(r => setTimeout(r, Math.max(0, (PL.movePad ?? (curBot() ? 900 : 450)) - (performance.now() - t0))));
   if (me !== PL || tok !== PL.token || !isPlayMode()) { me.thinking = false; return; }
   if (window.ANIME && ANIME.want(PL.tc)) {
+    await preTime(t0, () => me === PL && tok === PL.token && isPlayMode());
+    if (me !== PL || tok !== PL.token || !isPlayMode()) { me.thinking = false; return; }
     await ANIME.before({G:PL.G, m:animeMove(PL.G, uci.slice(0, 2), uci.slice(2, 4), uci[4]), tc:PL.tc, clk:PL.clk});
     if (me !== PL || tok !== PL.token || !isPlayMode()) { me.thinking = false; return; }
   }

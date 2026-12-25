@@ -269,7 +269,7 @@ let el = null, st = null, cur = null, mute = false, quality = 1;
 function ready(){
   if (el) return; const css = document.createElement('style'); css.textContent = `
 #anime{position:fixed;inset:0;z-index:2147483000;background:#000;overflow:hidden;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:opacity .22s}
-#anime[hidden]{display:none}#anime.out{opacity:0}#anime.calm{transition:opacity .5s}#anime canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#anime[hidden]{display:none}#anime.out{opacity:0;pointer-events:none}#anime.calm{transition:opacity .5s}#anime canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #anime .an-bar{position:absolute;left:0;right:0;height:9vh;display:flex;align-items:center;justify-content:space-between;padding:0 max(18px,env(safe-area-inset-left));color:#fff;font:700 14px/1.2 'Hanken Grotesk',system-ui,sans-serif;gap:14px}
 #anime .an-t{top:0;padding-top:env(safe-area-inset-top)}#anime .an-b{bottom:0;height:13vh;justify-content:center;text-align:center;padding-bottom:env(safe-area-inset-bottom)}
 #anime .an-place{letter-spacing:.02em}#anime .an-place b{color:var(--an)}#anime .an-sub{font-size:clamp(17px,2.5vw,27px);font-weight:700;line-height:1.25;color:#fff;max-width:36em;text-wrap:balance}
