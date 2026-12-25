@@ -287,7 +287,7 @@ html.stg .wrap{padding-bottom:0}html.fit .wrap>footer{display:none}
 @media (min-width:701px) and (max-aspect-ratio:5/6){html.fit .stage.pre{--need:556px}html.fit .stage.live{--need:432px}html.fit .stage.over{--need:460px}html.fit #play-panel .moves{max-height:180px}}
 @media (max-width:700px){
   :root{--nav:calc(76px + env(safe-area-inset-bottom,0px))}
-  html.stg header.top{margin-bottom:4px;min-height:44px}html.stg .wrap{padding-top:8px}html.fit .wrap{padding-bottom:0}
+  html.stg header.top{margin-bottom:4px;min-height:44px}html.stg .wrap{padding-top:8px}html.stg .wrap{padding-bottom:75px}   /* the bottom bar; without this the end of a page stays behind it */
   html.fit #play-panel .moves{order:-1;display:flex;overflow-x:auto;overflow-y:hidden;max-height:none;scrollbar-width:none;height:38px;font-size:15px;border-bottom:1px solid var(--rule)}
   html.fit #play-panel .moves .row{display:flex;border:0;flex:none}html.fit #play-panel .moves .row>span{border:0;padding:2px 6px}html.fit #play-panel .moves .n{padding-right:0}
   html.fit #play-panel .stagepad{display:none}
