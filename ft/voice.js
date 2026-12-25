@@ -15,7 +15,8 @@ const sound = () => !!window.SND && SND.pack() !== 'off' && SND.vol() > 0;
 
 /* ---------- recordings ---------- */
 const IX = {}, BUF = new Map();
-const index = id => IX[id] || (IX[id] = fetch(`voice/${id}.json`).then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => {
+const REV = '?v=6cae53ef';   // filled in by tools/build-pages.py, so a browser never pairs an old recording with new times
+const index = id => IX[id] || (IX[id] = fetch(`voice/${id}.json${REV}`).then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => {
   const L = []; for (const g in j) if (Array.isArray(j[g])) j[g].forEach(x => L.push({g, t:x.t, a:x.a, b:x.b, w:x.w || []}));
   L.sort((p, q) => q.t.length - p.t.length); return {L, M:j.moves || {}, P:j.pack || {}};
 }).catch(() => { delete IX[id]; return null; }));
@@ -23,7 +24,7 @@ const index = id => IX[id] || (IX[id] = fetch(`voice/${id}.json`).then(r => { if
 const FILES = new Map();
 function file(k){
   let p = FILES.get(k); if (p) return p;
-  p = fetch(`voice/${k}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }); p.catch(() => FILES.delete(k));
+  p = fetch(`voice/${k}.mp3${REV}`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }); p.catch(() => FILES.delete(k));
   FILES.set(k, p); if (FILES.size > 5) FILES.delete(FILES.keys().next().value);
   return p;
 }

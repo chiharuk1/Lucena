@@ -5,7 +5,7 @@
    - navigations: the cached index.html, so the app opens offline
    - feed.json, yt/ thumbnails, voice/ recordings (once heard), Google Fonts: stale-while-revalidate in a runtime cache
    - anything else, non-GET and range requests: straight to the network */
-const VERSION = /*VERSION*/'ba07e28d558c'/*END*/;
+const VERSION = /*VERSION*/'24d5a87d71ec'/*END*/;
 const PRECACHE = /*PRECACHE*/[
 "index.html",
 "botphotos.js",
@@ -329,7 +329,7 @@ const fromShell = async req => {
 function swr(e){
   let put;
   const net = fetch(e.request).then(r => {
-    if (r.ok || r.type === 'opaque') { const cl = r.clone(); put = caches.open(RT).then(c => c.put(e.request, cl)).catch(() => {}); }
+    if (r.ok || r.type === 'opaque') { const cl = r.clone(); put = caches.open(RT).then(async c => { if (/\?v=/.test(e.request.url)) await c.delete(e.request, {ignoreSearch:true}); return c.put(e.request, cl); }).catch(() => {}); }
     return r;
   });
   e.respondWith(caches.match(e.request).then(hit => hit || net));
