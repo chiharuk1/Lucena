@@ -186,12 +186,13 @@ const synced = () => !!(db && uid && on && remote === 'db');
 async function pullPrefs(){
   if (!synced()) return;
   let d; try { d = cleanPrefs(await db.doc(PREFS()).get()); } catch(e){ return; }
-  LX.emit('acct:fed', d.fed ? {c:d.fed, t:d.ft} : null); LX.emit('acct:coach', d.coach ? {id:d.coach, t:d.ct} : null);
+  LX.emit('acct:fed', d.fed ? {c:d.fed, t:d.ft} : null); LX.emit('acct:coach', d.coach ? {id:d.coach, t:d.ct} : null); LX.emit('acct:gift', d.ny || null);
 }
 function cleanPrefs(s){
   const d = s.exists && s.data() || {}, o = {v:1};
   if (typeof d.fed === 'string' && /^[A-Z]{3}$/.test(d.fed)) { o.fed = d.fed; o.ft = num(d.ft, 0, 9e15, 0); }
   if (typeof d.coach === 'string' && /^[a-z]{2,20}$/.test(d.coach)) { o.coach = d.coach; o.ct = num(d.ct, 0, 9e15, 0); }
+  if (typeof d.ny === 'number' && d.ny > 0) o.ny = num(d.ny, 0, 9e15, 0);
   return o;
 }
 let pq = Promise.resolve();
@@ -703,6 +704,7 @@ window.ACCT = {
   verify(by, h){ if (typeof h !== 'string') return null; const p = players.find(x => x.hl === hl(h)); return p ? p.id === by : null; },
   open(v){ view = v === 'edit' ? 'edit' : v === 'new' ? 'new' : null; openPage(); },
   fed:{set:(c, t) => pushFed(c, t)},   // Tournaments > Near you (ft/extra.js); answers arrive as 'acct:fed'
+  gift:{set:t => pushPrefs({ny:num(t, 0, 9e15, Date.now())})},   // the New Year set (ft/extra.js); answers arrive as 'acct:gift'
   coach:{set:(id, t) => pushCoach(id, t)},   // ft/coachpick.js; answers arrive as 'acct:coach'
   state:() => ({ready, on, key, uid, remote, canW, conflict, view, shown, P:P ? JSON.parse(JSON.stringify(P)) : null, players:players.length, lb:lbState, db:!!db})
 };

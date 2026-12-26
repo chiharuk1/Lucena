@@ -41,8 +41,8 @@ const POSN = [
   'r2qnk2/ppp1N1pQ/3p1p2/2b5/2b2P1B/8/P1P3PP/1R5K', '2r5/p3bp2/2p3k1/2P2ppp/3P4/3K1B1P/P4PP1/1R6', '5rk1/4q1p1/1pb4p/4n3/2P1p3/1P2Q1P1/4BN1P/R5K1',
   '1r6/4npk1/1p1n2pp/p1p1p3/P1P1P3/2P1NPPP/4KB2/1R6', 'r5k1/p1b1nbp1/1pp1rp1B/8/P1PqN1Q1/3N3P/4RPP1/4R1K1', 'r5k1/1p3pp1/4p2p/PP3n2/1Q6/4PP1P/1B2qP2/2R3K1',
   '7r/1Rnkpp1p/6p1/r7/p2P4/2N5/P2K1PPP/7R', 'r1br4/pp2qpk1/8/4pR2/2P4P/P7/1PQ1KPP1/5B1R', '4r1k1/1p1b1ppp/1q3n2/p2p4/3Nr3/1NQ1R2P/PPP2PP1/4R1K1'];
-const DESIGNS = SETS.map(s => s[0]).concat(BOARDS.map(b => 'b-' + b[0]), PSETS.map(p => 'p-' + p[0]));
-const posFor = (b, p, set) => POSN[Math.max(0, DESIGNS.indexOf(set || (b ? 'b-' + b : 'p-' + p))) % POSN.length];
+const DESIGNS = SETS.map(s => s[0]).concat(BOARDS.filter(b => b[6] !== 'gift').map(b => 'b-' + b[0]), PSETS.filter(p => p[2] !== 'gift').map(p => 'p-' + p[0]));
+const posFor = (b, p, set) => POSN[Math.max(0, DESIGNS.indexOf(set === 's-ny27' ? 's-gold' : set || (b ? 'b-' + b : 'p-' + p))) % POSN.length];
 const FRAME = '<svg class="sk-f" viewBox="0 0 400 430" aria-hidden="true"><path d="M13 1.500H387A11.5 11.5 0 0 1 398.5 13V376A11.5 11.5 0 0 1 387 387.500H268C250 387.5 246 396 238 407.500S224 428.5 206 428.500H13A11.5 11.5 0 0 1 1.5 417V13A11.5 11.5 0 0 1 13 1.500Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path class="sk-b" d="M13 1.500H387A11.5 11.5 0 0 1 398.5 13V376A11.5 11.5 0 0 1 387 387.500H268C250 387.5 246 396 238 407.500S224 428.5 206 428.500H13A11.5 11.5 0 0 1 1.5 417V13A11.5 11.5 0 0 1 13 1.500Z"/><path class="sk-l" d="M13 1.500H387A11.5 11.5 0 0 1 398.5 13V376A11.5 11.5 0 0 1 387 387.500H268C250 387.5 246 396 238 407.500S224 428.5 206 428.500H13A11.5 11.5 0 0 1 1.5 417V13A11.5 11.5 0 0 1 13 1.500Z" pathLength="1"/></svg>';
 const sw = (b, p) => { const B = BOARDS.find(x => x[0] === b) || BOARDS[0]; return `<span class="sk-m" aria-hidden="true"><i style="background:${B[2]}">${svgFor(p, 'b', 'n')}</i><i style="background:${B[3]}">${svgFor(p, 'w', 'n')}</i></span>`; };
 const card = (img, name, tag, b, p) => `<button type="button" class="sk" data-b="${b || ''}" data-p="${p || ''}" data-n="${img}">${FRAME}<img src="skins/${img}.webp" alt="" loading="lazy" decoding="async">${sw(b || SET.board, p || SET.pieces)}<span class="sk-n">${esc(name)} <em>${esc(tag)}</em></span></button>`;
@@ -51,17 +51,39 @@ let drawn = false;
 function drawSkins(){
   const sec = (h, sub, list) => `<div class="sk-s"><h3>${h}</h3><p class="sub">${sub}</p><div class="sk-g">${list.join('')}</div></div>`;
   sk.innerHTML = `<div class="ih"><h2 id="skins-h">Skins</h2><span class="lbl2" id="sk-now" role="status"></span></div>`
+    + (nyShown() ? sec('New Year 2027', hasGift('ny27') ? 'Yours to keep.' : 'For everyone who has an account between 28 December and 2 January, Japan time. It stays yours afterwards.', [card('s-ny27', '2027', 'Gold leaf', 'ny27', 'ny27')]) : '')
     + sec('Sets', 'A board and pieces that belong together.', SETS.map(s => card(s[0], s[1], s[2], s[3], s[4])))
     + sec('Boards', 'Keep your pieces, change what they stand on.', BOARDS.filter(b => !b[6]).map(b => card('b-' + b[0], b[1], KIND[b[0]] || 'Matte', b[0], '')))
     + sec('Pieces', 'Keep your board, change the army.', PSETS.filter(p => !p[2]).map(p => card('p-' + p[0], p[1], PKIND[p[0]] || '', '', p[0])))
     + sec('Racing teams', 'One full set for each of the 11 teams on the 2026 grid. Fan designs in team colours, not official.', TEAMS.map(t => card('t-' + t[0], t[1], '2026', 'f1-' + t[0], 'f1-' + t[0])));
   drawn = true; markSkins();
 }
+/* the New Year set: for every account that is used while the season is on, and kept from then on, in this browser
+   (ch.gift) and with the account (its private settings) */
+const nyNow = () => Date.now() >= window.NY_START && Date.now() < window.NY_END, nyShown = () => nyNow() || hasGift('ny27');
+const gdlg = document.createElement('dialog'); gdlg.className = 'gdlg'; gdlg.setAttribute('aria-labelledby', 'gdlg-h'); document.body.appendChild(gdlg);
+const giftOf = () => store.get('ch.gift', null) || {};
+function give(t){ if (hasGift('ny27')) return; const g = giftOf(); g.ny27 = {t:t || Date.now(), who:acctName}; store.set('ch.gift', g); drawn = false; if (mode === 'skins') drawSkins(); if (mode === 'set') renderSettings(); tell(); }
+let tellT = 0, acctName = null;
+function tell(){ clearTimeout(tellT); tellT = setTimeout(() => {
+  const g = giftOf(); if (!g.ny27 || g.ny27.seen || gdlg.open || !['home', 'skins', 'acct', 'news', 'info', 'rank', 'games', 'ach'].includes(mode)) return;   // never over a board
+  if ($('ld') || document.querySelector('dialog[open]') || document.hidden) return tell();
+  g.ny27.seen = 1; store.set('ch.gift', g);
+  gdlg.innerHTML = `<img src="skins/s-ny27.webp" alt="" width="552" height="423"><h2 id="gdlg-h">New Year 2027</h2><p>A board and pieces for your account. They are yours to keep.</p><div><button type="button" class="btn primary" data-g="on">Use them now</button><button type="button" class="btn" data-g="no">Later</button></div>`;
+  try { gdlg.showModal(); } catch(e){ gdlg.setAttribute('open', ''); }
+  LX.emit('gift', {id:'ny27'});
+}, 2600); }
+gdlg.addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (!b && e.target !== gdlg) return; if (b && b.dataset.g === 'on') { SET.board = SET.pieces = 'ny27'; setChanged(); if (mode === 'skins') markSkins(); } gdlg.close(); });
+let acctOn = false;
+const earn = () => { if (acctOn && nyNow()) give(); };
+LX.on('acct', d => { acctOn = !!(d && d.on); acctName = d && d.name || null; earn(); }); LX.on('season', () => { earn(); drawn = false; if (mode === 'skins') drawSkins(); }); LX.on('mode', () => { earn(); if (hasGift('ny27')) tell(); });
+/* after a log-in on another device: the account brings it along, or gets it from here */
+LX.on('acct:gift', t => { if (t) return give(t); earn(); const g = giftOf().ny27; if (g && (nyNow() || g.who && g.who === acctName) && window.ACCT && ACCT.gift) ACCT.gift.set(g.t); });
 function markSkins(){
   sk.querySelectorAll('.sk').forEach(c => { const b = c.dataset.b, p = c.dataset.p; c.setAttribute('aria-pressed', (!b || b === SET.board) && (!p || p === SET.pieces)); });
   const B = BOARDS.find(b => b[0] === SET.board), P = PSETS.find(p => p[0] === SET.pieces), n = $('sk-now'); if (n && B && P) n.textContent = B[6] && B[0] === P[0] ? `On your board: ${B[1]}` : `On your board: ${B[1]} board, ${P[1]} pieces`;
 }
-sk.addEventListener('click', e => { const c = e.target.closest('.sk'); if (!c) return; if (c.dataset.b) SET.board = c.dataset.b; if (c.dataset.p) SET.pieces = c.dataset.p; setChanged(); markSkins(); });
+sk.addEventListener('click', e => { const c = e.target.closest('.sk'); if (!c) return; if (c.dataset.b === 'ny27' && !hasGift('ny27')) { if (window.ACCT) ACCT.open('new'); return; } if (c.dataset.b) SET.board = c.dataset.b; if (c.dataset.p) SET.pieces = c.dataset.p; setChanged(); markSkins(); });
 /* pointing at a card: the lights come up, the render leans towards the cursor, light sweeps across its own outline and
    a copper line draws the frame. Mouse and trackpad only; with reduced motion only the light changes */
 {
